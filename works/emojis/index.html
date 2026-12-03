@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>字的表情 · 古文字表情包生成器</title>
+
+<!-- 机器可读的署名信息（不显示） -->
+<meta name="author" content="严毓焕 (Yan Yuhuan)">
+<meta name="license" content="页面代码: MIT | 篆书字形: 开元小篆 (SIL OFL 1.1) + 全字库说文解字 (OGDL-Taiwan-1.0) | 甲骨文字形: 鏡原 Oracular (SIL OFL 1.1)">
+<meta name="glyph-sources" content="1) kaiyuan-small-seal-font, SIL Open Font License 1.1, https://github.com/frankslin/kaiyuan-small-seal-font | 2) 數位發展部，CNS11643中文標準交換碼全字庫網站, 政府資料開放授權條款－第 1 版, https://www.cns11643.gov.tw">
+<meta name="glyph-license-note" content="OGDL-Taiwan-1.0 顯名聲明：數位發展部，CNS11643中文標準交換碼全字庫網站，https://www.cns11643.gov.tw">
+
+<!--
+  ══════════════════════════════════════════════════════════════════════════
+  字的表情 · 古文字表情包生成器 ／ 字形来源与授权声明
+  （本源代码内署名，页面不显示；查看网页源代码即可看到本段）
+  ══════════════════════════════════════════════════════════════════════════
+
+  本页面显示的篆书字形不是本项目绘制的。字形轮廓来自以下两方：
+
+  ┌─ 1) 开元小篆（Kaiyuan Small Seal Font）── 主要字形来源
+  │  来源：https://github.com/frankslin/kaiyuan-small-seal-font
+  │  授权：SIL Open Font License 1.1（全文见项目内 KaiyuanSeal-OFL.txt）
+  │  要求：保留版权声明与 OFL 全文；衍生字体不得单独使用 "Kaiyuan" 作字体名。
+  └─ 本字体中约 11,081 个小篆码位来自它。
+
+  ┌─ 2) 臺灣「全字庫說文解字」TrueType 字型（CMEX 製作）── 补缺来源
+  │  授权：《政府資料開放授權條款－第 1 版》(OGDL-Taiwan-1.0)
+  │  显名义务（OGDL 强制条款；未尽显名标示义务者，视为自始未取得授权）：
+  │        數位發展部，CNS11643中文標準交換碼全字庫網站
+  │        https://www.cns11643.gov.tw
+  └─ 本字体中补缺的部分来自它。
+
+  若切换到甲骨文字形（如「方正甲骨文」，SIL OFL 1.1），其授权随该字体本身，
+  本页面只负责调用，不改变其授权条件。
+
+  ┌─ 3) 鏡原甲骨文字庫（Oracular）── 可选的第二套字形，非本字体组成部分
+  │  来源：https://oracular.azurewebsites.net/（作者 Peichao Qin）
+  │  授权：SIL Open Font License 1.1（全文见项目内 Oracular-OFL.txt）
+  │  说明：按 BMP 码位子集化后内嵌（原 17.3 MB -> 0.40 MB）；只覆盖 1,425 个汉字。
+  └─ 网页「字形」下拉切到甲骨文时才使用它。
+
+  ══════════════════════════════════════════════════════════════════════════
+  本页面自制部分：表情包的六种画法与全部代码，作者 严毓焕 (Yan Yuhuan)，
+  代码以 MIT 许可发布。
+
+  形式参考：清华大学美术学院陈楠教授团队的甲骨文表情包
+  （《甲骨有表情》《生肖甲骨文》）及其「格律设计论」的字形设计思路。
+  本项目只借鉴「用当代媒介推广古文字」的做法，未使用其字体或图像。
+  陈楠语：「甲骨文是商朝的照相机。」
+  ══════════════════════════════════════════════════════════════════════════
+-->
+
+<style>
+  /* 古文字字体：优先用系统已装的；没装则读同目录文件 */
+  @font-face {
+    font-family: 'ShuowenSeal';
+    src: local('Shuowen Seal'), local('ShuowenSeal'),
+         url("../fonts/851245682a23e8f9.woff2") format('woff2');
+    font-display: block;
+  }
+  /* 鏡原甲骨文字庫（Oracular）v1.001 —— SIL OFL 1.1，子集化后内嵌 */
+  @font-face {
+    font-family: 'JiaGuWenLocal';
+    src: local('Oracular'),
+         url("../fonts/322b3dad8ce2558a.woff2") format('woff2');
+    font-display: block;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 26px 16px 48px; background: #edeae4; color: #2b2b2b;
+    font-family: "Kaiti SC", "KaiTi", "STKaiti", serif;
+    display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+  }
+  h1 { font-size: 21px; font-weight: normal; letter-spacing: .3em; margin: 0 0 6px; text-indent: .3em; }
+  .sub { font-size: 12.5px; color: #8a8378; letter-spacing: .06em; margin-bottom: 22px; }
+  .panel { width: 100%; max-width: 450px; }
+    .step {
+    font-size: 12px; color: #9a9184; letter-spacing: .1em;
+    margin: 0 0 7px 3px; display: flex; align-items: center; gap: 6px;
+  }
+  .step::after { content: ''; flex: 1; height: 1px; background: #e2ddd2; }
+  .field { display: flex; gap: 8px; margin-bottom: 12px; }
+  input[type=text] {
+    flex: 1; padding: 12px; font-size: 19px; font-family: inherit; text-align: center;
+    letter-spacing: .12em; color: #2b2b2b; background: #fffdf8;
+    border: 1.5px solid #d8d2c4; border-radius: 8px; outline: none;
+  }
+  input[type=text]:focus { border-color: #a89f8e; }
+  button { font-family: inherit; cursor: pointer; border: none; border-radius: 8px; }
+  #go { padding: 12px 20px; font-size: 16px; color: #fff; background: #8a6f4a; white-space: nowrap; }
+  #go:active { background: #6f5839; }
+  .row { display: grid; gap: 6px; margin-bottom: 8px; }
+  .row.m3 { grid-template-columns: repeat(3, 1fr); }
+  .row.m2 { grid-template-columns: repeat(2, 1fr); }
+  .row.m1 { grid-template-columns: 1fr; align-items: center; }
+  .chip {
+    padding: 9px 2px; border-radius: 8px; text-align: center; cursor: pointer;
+    background: #fffdf8; border: 1.5px solid #ddd7c9; user-select: none; transition: .15s;
+    font-size: 14px;
+  }
+  .chip small { display: block; font-size: 9.5px; color: #a39a8c; margin-top: 2px; }
+  .chip:hover { border-color: #b9ad97; }
+  .chip.on { border-color: #8a6f4a; background: #f6f1e7; }
+  select {
+    width: 100%; padding: 9px 10px; font-family: inherit; font-size: 13.5px;
+    color: #4f463a; background: #fffdf8; border: 1.5px solid #ddd7c9; border-radius: 8px; outline: none;
+  }
+  .seg { display: flex; gap: 6px; margin: 0 0 10px 3px; }
+  .seg button {
+    flex: 1; padding: 9px 0; font-family: inherit; font-size: 14px; cursor: pointer;
+    color: #5d5346; background: #fffdf8; border: 1.5px solid #ddd7c9;
+    border-radius: 8px; transition: .15s;
+  }
+  .seg button:hover { border-color: #b9ad97; }
+  .seg button.on { color: #fff; background: #8a6f4a; border-color: #8a6f4a; }
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 0 0 14px; }
+  .sw {
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+    border: 2px solid transparent; box-shadow: 0 1px 5px rgba(0,0,0,.2); transition: .15s;
+  }
+  .sw:hover { transform: scale(1.08); }
+  .sw.on { border-color: #8a6f4a; transform: scale(1.14); }
+  .tip { font-size: 12px; color: #8a8378; margin: 10px 0 14px; line-height: 1.6; min-height: 19px; }
+  canvas { width: 100%; height: auto; display: block; border-radius: 14px; box-shadow: 0 5px 24px rgba(0,0,0,.14); background: #fff; }
+  .acts { display: flex; gap: 10px; margin-top: 16px; }
+  .acts a, .acts button {
+    flex: 1; text-align: center; padding: 12px 0; font-size: 15px; font-family: inherit;
+    text-decoration: none; border-radius: 8px; cursor: pointer;
+  }
+  .acts a { color: #fff; background: #8a6f4a; }
+  .acts button { color: #5d5346; background: #fffdf8; border: 1.5px solid #ddd7c9; }
+  .foot { max-width: 450px; margin-top: 28px; font-size: 11.5px; color: #9a9284; line-height: 1.85; }
+  .foot b { color: #7d7466; font-weight: normal; }
+</style>
+<link rel="icon" href="data:,">
+</head>
+<body>
+
+<h1>字的表情</h1>
+<div class="sub">古文字表情包生成器</div>
+
+<div class="panel">
+  <div class="step">① 输入文字</div>
+  <div class="field">
+    <input id="text" type="text" maxlength="8" value="吃瓜" autocomplete="off" spellcheck="false">
+    <button id="go">生成</button>
+  </div>
+
+  <div class="step">② 选语气</div>
+  <div class="row m3" id="moods"></div>
+  <div class="row m1">
+    <select id="fontsel" title="字形"></select>
+  </div>
+
+  <div class="step">③ 选排版</div>
+  <div class="seg" id="dirs"></div>
+  <div class="step">④ 选墨色</div>
+  <div class="swatches" id="swatches"></div>
+
+  <div class="tip" id="tip"></div>
+  <canvas id="cv" width="900" height="900"></canvas>
+
+  <div class="step">⑤ 保存</div>
+  <div class="acts">
+    <a id="save" download="表情包.png">保存图片</a>
+    <button id="re">换一张</button>
+  </div>
+</div>
+
+<div class="foot">
+  <b>形式参考</b>：清华大学美术学院陈楠教授团队的甲骨文表情包（《甲骨有表情》《生肖甲骨文》）。
+  用当代媒介推广古文字，是那套作品最要紧的一步。<br>
+  <b>陈楠语</b>：「甲骨文是商朝的照相机。」<br>
+  <span style="display:block;margin-top:8px;color:#b0a89a">
+    篆形取自《说文解字》刻本，来自开元小篆与全字库说文解字（详见源码内声明）。
+    想用甲骨文，装一套「方正甲骨文」（SIL OFL 1.1，免费商用）后在下拉框里选它即可。
+  </span>
+</div>
+
+<script>
+// ── 旧浏览器兼容：roundRect（Safari 16.4 以前没有，没有它会直接白屏）──
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    const v = Array.isArray(r) ? r : [r, r, r, r];
+    const [a, b, c, d] = v.length === 4 ? v : [v[0], v[0], v[0], v[0]];
+    this.moveTo(x + a, y);
+    this.lineTo(x + w - b, y);
+    this.quadraticCurveTo(x + w, y, x + w, y + b);
+    this.lineTo(x + w, y + h - c);
+    this.quadraticCurveTo(x + w, y + h, x + w - c, y + h);
+    this.lineTo(x + d, y + h);
+    this.quadraticCurveTo(x, y + h, x, y + h - d);
+    this.lineTo(x, y + a);
+    this.quadraticCurveTo(x, y, x + a, y);
+    this.closePath();
+    return this;
+  };
+}
+
+// ══════════════════════════════════════════════════════════
+//  字的表情 —— 古文字 × 表情包
+// ══════════════════════════════════════════════════════════
+const W = 900, H = 900;
+const cv = document.getElementById('cv');
+cv.width = W; cv.height = H;
+const ctx = cv.getContext('2d', { willReadFrequently: true });
+const KAI = '"Kaiti SC","KaiTi","STKaiti",serif';
+
+// 鏡原甲骨文字庫覆盖的汉字（1425 个）—— 用于缺字检测
+const JG_CHARS = "一丁丂七丄丅万三上下不丑且世丘丙丞並丨丩中丮丯丶丹乂乃乇之乍乎乘乙九乳亅事二于云互五井亘亞亟亡亢交亥亦京亯亳人亼今介仌从令以仲任企伇伊伐休伓伯佑何余作使侃來侑侖侚侜侯侵係俔俘保俞倗倿偁偪備傳僕允元兄兆兇先光克兌兒兔兕入八公六兮共兵其具典冉冊再冎冏冑冒冓冕冗冟冠几凡凵出函刀刃分刈刓刖刜初刞刢利刪刵剆則剌剛剢剮劓力劦助勞勹勻勿匄包匕化北匚匡匬匸匿區十千卅升午卌卒協南卜占卣卩卯印危卲即厀厂厗厚厷去叀參又叉及友収叔取受叜叟口古句叩召可叱史右叵叶司各合吉同名吏向吕君吝吢启吹吽吾呂呇呈告周呼咎咰咸品員哭唐唬唯啄商問啓啚啟喁喜喦喪單嗇嘉噎噚嚚嚨嚮囗四囟因囧困囿圂圅圉圍土圣在圭坎坐坕垂城埜埶執基堇堪堯塞塵墉墾壅士壬声壴壺夂夆夌复夒夕夗夙多夜夢大夨天夫夬夭央失夷夸夾奏奚奠奡奭女奴奷她奻好如妃妊妌妍妝妞妣妥妯妸妹妻妾姀姃姒姓委姛姜姪姫姬姼娃娅娕娖娘娠娥娩娶婡婢婤婦婪媚媟媳媴嫀嬂嬉嬣孉子孕字孚孟季孨孫孰學孽宀宁它宄宅守安宋宏宓宕宗官定宛宜宣室宩宪宬宮宰害宵家宿寅寇寉寍寐寒寖寢寤寧寮寶封射將專尊尋對小尗尚尞尤尨就尸尹尻尾屎履屮屯屰山屵岫岳峀島巂巛川州巡巢工左巫己巳巴帀币市帚帛帝帥師帶干年幵并幼幽庇庚度庭庶康庸廌廣延建廼廾廿弃弋弓弔引弗弘弜弟彈彔彖彗彘彝彡彭彳彶彷往征待徉律後徏徒得徝從徠御復徵徹心必忒念恒恙恚息悤惄惠慶憂憐懋戈戉戊戌戍戎成我戒戓戔戕或戚戝戠截戴戶才扶承抎抑抔折抱拕振捪探搜撣擇擐擒攀攴攸改攻效敏敗教敝敢散敦斀文斗斝斤斧新方斿旁旅旋族旡既日旦旨早旬昃昌明昏易昔昕昜星春昷晉晝晦晨晵晶智暈暊暮暴曣曰曲更曹曾替會月有朊朋服朕朘朙望朝朢木未朮朱朿权杉杏杕杜杞束東杲杳杸杺枂析林枚枹枼柁柏柚柰柲柳栅栕栗栺栽桐桑桘梓棄棋棘森椎楙楚榆槀槁樁樂樹橐檀櫅櫑櫓櫜櫟欠次歆止正此步武歲歷歸歺死歿殁殊殞殟殬殳殷殸殺殻殼母每毓比氏民氒气水氵永求汊汏汒汜汝汪汫汰沁沈沉沑沓沖沙沚沝沬河油泉泊注泪洀洒洗洚洛洱洹洼涂涉涵涷淄淮深淵渞湄湡溫滅滳漁漅演潢潦潭潾澅澫濘濞濤濩濼瀘瀧瀼灂灌火灷災灾炈炋炎炘烄烈烓烕烖焚焛無焦焱煮煱熯熹燎燕燮爇爫爭爯爰爲爵父爻爽爾爿牆牛牝牟牡牢牧物牽犅犗犬狐狩狼狽猶獏獲獸獻率玉王玨珏琡琮瑟璞璧瓒瓜甗甘生用甫田由甲申甶男甹甾畀畋畏畐畕畜畢畫異疇疋疐疑疒疫疾痍痡瘥瘳癭癸癹登發白百皀皆皮皿盂益盖盜盟盡監盧目直相盾眀省眉眔眞眢眾睪瞽矢知石砋砓硪磬示社祀祈祉祏祐祖祗祝神祠祥祫祭祸祼禦禱禺禽禾秉秋秦稌稚稠稱稼稽穆穗穧突竂立竝竟童競竹竽笮笹箙簟米粦粯糞糸紤紷終絲絴綠編縶繇缶网罗罙罝罩置羆羈羊羌美羞羨義羴羽翊翌習翟翦翼老耊耋耑耒耤耳聀聑聝聞聯聲聶聽聾聿肆肇肉肘肜肩肱肵胵胶脽腹膏膠膺臣臤臧臨自臬臭至致臺臾臿舂興舊舌舎舝舞舟般艅良艱艸艹艿芋芟芻苑苞苟苣若苴茍茗茨茲莧莫莽萅萈萑萬葬蒚蒿蓐蓺蔑蔖蔡蕩薛薦薻虍虎虐虘虜虞虣虤虫虹蚤蛊蜀蝉蝠融螙蟺蠱衁行街衛衣衰袁裖裘褶襄襲西覃見覓視角解觳言訊訢設訮詽誅誖變诰谷豆豎豐豕豖豚豛象豪豭豰豸豹貝貞貪責貯買賈賓赤走踊躋身車輦轡辛辟辥辭辰辱農辳辵辶迅迺追逆逐途通速逢逸逾遘遝遠遣遤遭遲遼還邇邊邍邑邦郭鄉鄏鄰酉酌配酒酓醜釆采重量鉞鎷鑄鑊鑿長镸門閤闔阜阝阩阱防降陟陮陰陴陶陷陸陽階隥隹隺隻雀集雇雈雉雔雚雝雞雥雨雩雪雲雷雹震霋霍霖霝霰霸霾非面革鞠鞫韋響頁頂項順須頪頸頿顛風食飤飮飲飶飽餗饐饗首馘香馬駁駛駜騩騽驑驪高髙髟髦髭鬥鬮鬯鬱鬲鬳鬼鬽鬾魚魯鮏鯀鳥鳧鳩鳳鳴鳶鳸鴻鷄鷢鹵鹿麇麋麐麑麓麗麝麥黃黍黑黹黽鼄鼉鼎鼓鼠鼻齊齒齲龍龐龓龔龖龜龝龞龠龢";
+const JG_SET = new Set(JG_CHARS);
+
+// ── 六种语气：配色 + 装饰 ──
+const MOODS = [
+  { key:'kai', name:'开心', tag:'乐', bg1:'#ffe9a8', bg2:'#ffd166', ink:'#7a4b12',
+    sub:'#a8701f', deco:'star', tip:'撒星，亮堂堂的' },
+  { key:'wu',  name:'无语', tag:'汗', bg1:'#e8eaed', bg2:'#d5d9de', ink:'#4b5560',
+    sub:'#7d8792', deco:'sweat', tip:'三条汗，说不出话' },
+  { key:'jia', name:'加油', tag:'燃', bg1:'#ff8f6b', bg2:'#e8452f', ink:'#fff4ee',
+    sub:'#ffd9cc', deco:'spark', tip:'火苗往上走' },
+  { key:'zhen',name:'震惊', tag:'惊', bg1:'#fff3b0', bg2:'#ffd93d', ink:'#4a2f7a',
+    sub:'#7a5fc4', deco:'bang', tip:'放射线，炸开' },
+  { key:'ai',  name:'爱心', tag:'心', bg1:'#ffd9e2', bg2:'#ff9fb6', ink:'#a02c4a',
+    sub:'#d4637f', deco:'heart', tip:'心飘起来' },
+  { key:'mo',  name:'墨签', tag:'印', bg1:'#f6f2e8', bg2:'#e8e0cf', ink:'#2c2a26',
+    sub:'#8a8172', deco:'seal', tip:'宣纸配朱印' },
+];
+let mood = MOODS[0];
+
+// ── 字形可选 ──
+const FONTS = [
+  { id:'seal', name:'小篆（Shuowen Seal）', css:'"ShuowenSeal","Shuowen Seal",serif', probe:'ShuowenSeal', builtin:true },
+  { id:'jg',   name:'甲骨文（鏡原 Oracular）', css:'"JiaGuWenLocal","Oracular",serif', probe:'JiaGuWenLocal', builtin:true },
+];
+let fontCss = FONTS[0].css;
+
+// ── 工具 ──
+let seed = Date.now() >>> 0;
+function rng() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+function rr(a, b) { return a + (b - a) * rng(); }
+function hexA(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+function getText() { return (document.getElementById('text').value || '吃瓜').trim().slice(0, 8); }
+
+// ── 排版：横排 / 竖排 / 随机，字多了自动分列（竖）或分行（横）──
+const LINE_GAP = 1.16;   // 字间距
+const AXIS_GAP = 1.30;   // 列间距 / 行间距
+const AW = W - 240, AH = H - 320;   // 可用区（扣掉圆角内边距与底部小字）
+const CY = H / 2 - 26;              // 视觉中心（略上移，给底部小字让位）
+
+let dirMode = 'h';       // 表情包默认横排
+function resolveDir() {
+  if (dirMode !== 'r') return dirMode;
+  return rng() < 0.5 ? 'v' : 'h';
+}
+
+// 二分搜索能塞进可用区的最大字号
+function bestSize(n, dir) {
+  const along  = dir === 'v' ? AH : AW;
+  const across = dir === 'v' ? AW : AH;
+  let lo = 6, hi = Math.min(AW, AH);
+  for (let i = 0; i < 34; i++) {
+    const s = (lo + hi) / 2;
+    const per = Math.max(1, Math.floor(along / (s * LINE_GAP)));
+    const lines = Math.ceil(n / per);
+    if (lines * s * AXIS_GAP <= across + 0.5) lo = s; else hi = s;
+  }
+  return Math.max(6, lo);
+}
+
+function placeGlyphs(n, dir) {
+  const size = n <= 1 ? Math.min(AW, AH) * 0.62 : bestSize(n, dir);
+  const gap = size * LINE_GAP, axis = size * AXIS_GAP;
+  const along = dir === 'v' ? AH : AW;
+  const per = Math.max(1, Math.floor(along / gap));
+  const lines = Math.ceil(n / per);
+  const pos = [];
+  for (let i = 0; i < n; i++) {
+    const line = Math.floor(i / per), idx = i % per;
+    const cnt = Math.min(per, n - line * per);
+    if (dir === 'v') {
+      const x = W / 2 + (lines - 1) * axis / 2 - line * axis;
+      const y0 = CY - (cnt - 1) * gap / 2;
+      pos.push([x, y0 + idx * gap]);
+    } else {
+      const y = CY + (lines - 1) * axis / 2 - line * axis;
+      const x0 = W / 2 - (cnt - 1) * gap / 2;
+      pos.push([x0 + idx * gap, y]);
+    }
+  }
+  return { size, pos };
+}
+
+function eachGlyph(g, lay, fn) {
+  const chars = Array.from(getText());
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `${lay.size}px ${fontCss}`;
+  chars.forEach((ch, i) => fn(g, ch, lay.pos[i][0], lay.pos[i][1]));
+}
+
+// ── 装饰 ──
+function star(g, x, y, r, color) {
+  g.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const ang = -Math.PI / 2 + i * Math.PI / 5;
+    const rad = i % 2 ? r * .44 : r;
+    g[i ? 'lineTo' : 'moveTo'](x + Math.cos(ang) * rad, y + Math.sin(ang) * rad);
+  }
+  g.closePath(); g.fillStyle = color; g.fill();
+}
+function heart(g, x, y, r, color) {
+  g.beginPath();
+  g.moveTo(x, y + r * .75);
+  g.bezierCurveTo(x - r * 1.5, y - r * .45, x - r * .5, y - r * 1.3, x, y - r * .35);
+  g.bezierCurveTo(x + r * .5, y - r * 1.3, x + r * 1.5, y - r * .45, x, y + r * .75);
+  g.closePath(); g.fillStyle = color; g.fill();
+}
+function sweat(g, x, y, r, color) {
+  g.beginPath();
+  g.moveTo(x, y - r * 1.3);
+  g.quadraticCurveTo(x + r, y + r * .5, x, y + r);
+  g.quadraticCurveTo(x - r, y + r * .5, x, y - r * 1.3);
+  g.closePath(); g.fillStyle = color; g.fill();
+}
+function spark(g, x, y, r, color) {
+  g.strokeStyle = color; g.lineWidth = r * .38; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - r * 2.2); g.stroke();
+  g.lineWidth = r * .3;
+  g.beginPath(); g.moveTo(x - r, y + r * .8); g.lineTo(x - r * 1.9, y + r * 1.7); g.stroke();
+  g.beginPath(); g.moveTo(x + r, y + r * .8); g.lineTo(x + r * 1.9, y + r * 1.7); g.stroke();
+}
+
+function deco(g, cfg) {
+  const n = cfg.deco === 'seal' ? 0 : 1;
+  if (cfg.deco === 'star') {
+    for (let i = 0; i < 11; i++) star(g, rr(70, W - 70), rr(70, H - 70), rr(9, 22), hexA(cfg.ink, rr(.25, .6)));
+    for (let i = 0; i < 26; i++) { g.fillStyle = hexA('#ffffff', rr(.3, .75)); g.beginPath(); g.arc(rr(60, W-60), rr(60, H-60), rr(1.5, 4), 0, 7); g.fill(); }
+  } else if (cfg.deco === 'sweat') {
+    for (let i = 0; i < 3; i++) sweat(g, W - 132 + i * 34, 150 + i * 46, rr(15, 20), hexA('#7fa8d0', .8));
+    g.fillStyle = hexA(cfg.ink, .3); g.font = `54px ${KAI}`; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillText('…', 96, 150);
+    // 几道飘线，把「说不出话」画出来
+    for (let i = 0; i < 9; i++) {
+      g.strokeStyle = hexA(cfg.ink, rr(.10, .26)); g.lineWidth = rr(2, 5); g.lineCap = 'round';
+      const x = rr(90, W - 90), y = rr(100, H - 170), L = rr(26, 66);
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x - L, y + rr(-9, 9)); g.stroke();
+    }
+  } else if (cfg.deco === 'spark') {
+    for (let i = 0; i < 7; i++) spark(g, rr(80, W - 80), rr(H * .45, H - 90), rr(9, 16), hexA('#ffe9a8', rr(.5, .9)));
+    for (let i = 0; i < 40; i++) { g.fillStyle = hexA('#ffe9a8', rr(.3, .8)); g.beginPath(); g.arc(rr(50, W-50), rr(H*.4, H-40), rr(1.2, 3.2), 0, 7); g.fill(); }
+  } else if (cfg.deco === 'bang') {
+    g.save(); g.translate(W / 2, H / 2 - 26);
+    for (let i = 0; i < 22; i++) {
+      const a = (i / 22) * Math.PI * 2 + rr(-.06, .06);
+      const r0 = rr(250, 300), r1 = rr(340, 430);
+      g.strokeStyle = hexA('#ffffff', rr(.35, .75)); g.lineWidth = rr(3, 8); g.lineCap = 'round';
+      g.beginPath(); g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); g.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); g.stroke();
+    }
+    g.restore();
+  } else if (cfg.deco === 'heart') {
+    for (let i = 0; i < 12; i++) heart(g, rr(70, W - 70), rr(70, H - 70), rr(11, 24), hexA('#ffffff', rr(.35, .8)));
+    for (let i = 0; i < 10; i++) heart(g, rr(70, W - 70), rr(70, H - 70), rr(9, 18), hexA(cfg.ink, rr(.2, .45)));
+  }
+}
+
+// ══ 主绘制 ══
+function render() {
+  seed = (Date.now() ^ (Math.random() * 0xffffffff)) >>> 0;
+  const cfg = mood;
+  const pad = 34, R = 62;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // 底色
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  // 圆角背景 + 渐变
+  const bg = ctx.createLinearGradient(0, pad, W, H - pad);
+  bg.addColorStop(0, cfg.bg1); bg.addColorStop(1, cfg.bg2);
+  ctx.beginPath();
+  ctx.roundRect(pad, pad, W - pad * 2, H - pad * 2, R);
+  ctx.fillStyle = bg; ctx.fill();
+
+  // 内描边
+  ctx.beginPath();
+  ctx.roundRect(pad + 16, pad + 16, W - (pad + 16) * 2, H - (pad + 16) * 2, R - 18);
+  ctx.strokeStyle = hexA(cfg.deco === 'jia' ? '#ffffff' : cfg.ink, .22);
+  ctx.lineWidth = 2.5; ctx.setLineDash([9, 11]); ctx.stroke(); ctx.setLineDash([]);
+
+  deco(ctx, cfg);
+
+  // 主字（先描一圈白边，做出贴纸感）
+  const chars = Array.from(getText());
+  const lay = placeGlyphs(chars.length, resolveDir());
+  const size = lay.size;
+  ctx.shadowColor = hexA('#000000', .18);
+  ctx.shadowBlur = 12; ctx.shadowOffsetY = 5;
+  ctx.lineWidth = size * 0.075;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(255,255,255,.92)';
+  eachGlyph(ctx, lay, (g, ch, x, y) => g.strokeText(ch, x, y));
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.fillStyle = inkColor;
+  eachGlyph(ctx, lay, (g, ch, x, y) => g.fillText(ch, x, y));
+
+  // 底部小字（现代汉语，方便不认识古文字的人也能看懂）
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `40px ${KAI}`;
+  ctx.fillStyle = hexA(cfg.deco === 'jia' ? '#ffffff' : cfg.sub, .95);
+  ctx.fillText(getText(), W / 2, H - 118);
+
+  // 右上角语气小签
+  ctx.save();
+  ctx.translate(W - 118, 118);
+  ctx.rotate(-0.14);
+  ctx.beginPath(); ctx.arc(0, 0, 44, 0, 7);
+  ctx.fillStyle = hexA(cfg.deco === 'jia' ? '#ffffff' : cfg.ink, .92);
+  ctx.fill();
+  ctx.fillStyle = cfg.bg1;
+  ctx.font = `46px ${KAI}`;
+  ctx.fillText(cfg.tag, 0, 2);
+  ctx.restore();
+
+  // 墨签：补一枚朱印
+  if (cfg.deco === 'seal') {
+    ctx.save();
+    ctx.fillStyle = 'rgba(179,39,30,.9)';
+    ctx.fillRect(W - 214, H - 214, 78, 78);
+    ctx.fillStyle = 'rgba(246,242,232,.9)';
+    ctx.font = `44px ${KAI}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('印', W - 175, H - 175);
+    ctx.restore();
+  }
+
+  // 落款
+  ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+  ctx.font = `22px ${KAI}`;
+  ctx.fillStyle = hexA(cfg.deco === 'jia' ? '#ffffff' : cfg.ink, .42);
+  ctx.fillText('字的表情 · 小焕', W - 74, H - 62);
+
+  // 缺字提示：甲骨文只覆盖 1425 个汉字，缺的字会被浏览器回退成普通字体
+  const tipEl = document.getElementById('tip');
+  const usingJG = fontCss.indexOf('JiaGuWenLocal') >= 0;
+  const miss = usingJG ? Array.from(getText()).filter((c) => !JG_SET.has(c)) : [];
+  if (miss.length) {
+    tipEl.innerHTML = '⚠️ 「' + miss.join('、') + '」没有甲骨文字形（甲骨文已释读的只有 1400 多字），' +
+      '这几个字会退回系统字体。换成别的字，或切回小篆。';
+  } else if (usingJG) {
+    tipEl.textContent = '甲骨文 · 这几个字都有对应的甲骨字形';
+  } else {
+    tipEl.textContent = mood.tip;
+  }
+
+  try { document.getElementById('save').href = cv.toDataURL('image/png'); } catch (e) {}
+}
+
+// ── UI ──
+const moodsEl = document.getElementById('moods');
+MOODS.forEach((m, i) => {
+  const d = document.createElement('div');
+  d.className = 'chip' + (i === 0 ? ' on' : '');
+  d.innerHTML = `${m.name}<small>${m.tag}</small>`;
+  d.onclick = () => {
+    mood = m;
+    [...moodsEl.children].forEach((c) => c.classList.remove('on'));
+    d.classList.add('on');
+    document.getElementById('tip').textContent = m.tip;
+    render();
+  };
+  moodsEl.appendChild(d);
+});
+document.getElementById('tip').textContent = MOODS[0].tip;
+
+
+// 墨色色板
+const COLORS = [
+  { name:'墨',   v:'#1a1a1a' },
+  { name:'朱砂', v:'#b3271e' },
+  { name:'靛青', v:'#1f3a68' },
+  { name:'石绿', v:'#2f6b4f' },
+  { name:'赭石', v:'#8a5a2b' },
+  { name:'紫',   v:'#5b3a70' },
+  { name:'金',   v:'#a8801f' },
+  { name:'黛',   v:'#46525e' },
+];
+let inkColor = COLORS[0].v;
+
+// 排版方式
+const DIRS = [
+  { id:'h', name:'横排' },
+  { id:'v', name:'竖排' },
+  { id:'r', name:'随机' },
+];
+// 排版选择
+const dirEl = document.getElementById('dirs');
+DIRS.forEach((d, i) => {
+  const b = document.createElement('button');
+  b.textContent = d.name;
+  b.className = i === 0 ? 'on' : '';
+  b.onclick = () => {
+    dirMode = d.id;
+    [...dirEl.children].forEach((x) => x.classList.remove('on'));
+    b.classList.add('on');
+    render();
+  };
+  dirEl.appendChild(b);
+});
+
+const swEl = document.getElementById('swatches');
+COLORS.forEach((c, i) => {
+  const d = document.createElement('div');
+  d.className = 'sw' + (i === 0 ? ' on' : '');
+  d.style.background = c.v;
+  d.title = c.name;
+  d.onclick = () => {
+    inkColor = c.v;
+    [...swEl.children].forEach((x) => x.classList.remove('on'));
+    d.classList.add('on');
+    render();
+  };
+  swEl.appendChild(d);
+});
+
+// 字体下拉：只列可用的
+const fsel = document.getElementById('fontsel');
+function buildFontList() {
+  fsel.innerHTML = '';
+  FONTS.forEach((f) => {
+    // 两个字体都已内嵌在文件里（builtin），无需探测系统
+    const has = f.builtin || document.fonts.check(`80px "${f.probe}"`);
+    const o = document.createElement('option');
+    o.value = f.id;
+    o.textContent = f.name + (has ? '' : '（未检测到）');
+    fsel.appendChild(o);
+  });
+  fsel.value = 'seal';
+  fontCss = FONTS[0].css;
+}
+fsel.onchange = () => {
+  const f = FONTS.find((x) => x.id === fsel.value);
+  if (!f) return;
+  fontCss = f.css;
+  render();
+  // @font-face 是懒加载的：第一次切换时字体往往还没就绪，会先用回退字体画出来。
+  // 等它真正加载完再补画一次。
+  document.fonts.load(`340px ${f.css}`).then(render).catch(() => {});
+};
+
+document.getElementById('go').onclick = render;
+document.getElementById('re').onclick = render;
+document.getElementById('text').addEventListener('input', render);
+document.getElementById('text').addEventListener('keydown', (e) => { if (e.key === 'Enter') render(); });
+
+// 字体就绪后补画
+document.fonts.load(`340px "ShuowenSeal"`).then(render).catch(() => {});
+document.fonts.load(`340px "JiaGuWenLocal"`).then(render).catch(() => {});
+document.fonts.ready.then(() => { buildFontList(); render(); });
+setTimeout(() => { buildFontList(); render(); }, 100);
+
+// 字体没装上时给提示
+setTimeout(() => {
+  if (!document.fonts.check('100px "ShuowenSeal"')) {
+    document.getElementById('tip').textContent =
+      '⚠️ 没检测到古文字字体，字形会显示成普通汉字。装上「小焕的小篆输入法」，或把 ShuowenSeal.ttf 放到本文件同目录即可。';
+  }
+}, 1300);
+</script>
+
+<script>
+/* ===== 导出模块（JPG + GIF 动图）由「一个字的一生」同款实现注入 ===== */
+(function () {
+  const cv = document.querySelector('canvas');
+  if (!cv) return;
+  const saveEl = document.getElementById('save');
+  const BASE = (function () {
+    const d = saveEl && saveEl.getAttribute('download') || 'export.png';
+    return d.replace(/\.png$/i, '');
+  })();
+
+  function flatten(bg) {
+    const c = document.createElement('canvas');
+    c.width = cv.width; c.height = cv.height;
+    const x = c.getContext('2d');
+    x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(cv, 0, 0);
+    return c;
+  }
+  function bgColor() {
+    try {
+      const x = cv.getContext('2d');
+      const d = x.getImageData(2, 2, 1, 1).data;
+      if (d[3] < 250) return '#ffffff';
+      return 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')';
+    } catch (e) { return '#ffffff'; }
+  }
+
+  /* ---------- 中位切分量化（GIF 需要 ≤256 色） ---------- */
+  function medianCut(list, maxColors) {
+    let boxes = [list];
+    while (boxes.length < maxColors) {
+      let bi = -1, best = -1;
+      for (let i = 0; i < boxes.length; i++) {
+        const b = boxes[i];
+        if (b.length < 2) continue;
+        let mn = [255, 255, 255], mx = [0, 0, 0];
+        for (const p of b) for (let k = 0; k < 3; k++) {
+          if (p[k] < mn[k]) mn[k] = p[k];
+          if (p[k] > mx[k]) mx[k] = p[k];
+        }
+        const rng = Math.max(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]);
+        if (rng > best) { best = rng; bi = i; }
+      }
+      if (bi < 0 || best <= 8) break;
+      const b = boxes[bi];
+      let mn = [255, 255, 255], mx = [0, 0, 0];
+      for (const p of b) for (let k = 0; k < 3; k++) {
+        if (p[k] < mn[k]) mn[k] = p[k];
+        if (p[k] > mx[k]) mx[k] = p[k];
+      }
+      let ch = 0;
+      if (mx[1] - mn[1] > mx[0] - mn[0]) ch = 1;
+      if (mx[2] - mn[2] > mx[ch] - mn[ch]) ch = 2;
+      b.sort((p, q) => p[ch] - q[ch]);
+      const mid = b.length >> 1;
+      boxes.splice(bi, 1, b.slice(0, mid), b.slice(mid));
+    }
+    return boxes.map(b => {
+      let r = 0, g = 0, bl = 0;
+      for (const p of b) { r += p[0]; g += p[1]; bl += p[2]; }
+      const n = b.length || 1;
+      return [Math.round(r / n), Math.round(g / n), Math.round(bl / n)];
+    });
+  }
+  function buildMapper(pal) {
+    return function (r, g, b) {
+      let best = 0, bd = 1e9;
+      for (let i = 0; i < pal.length; i++) {
+        const p = pal[i];
+        const d = (r - p[0]) * (r - p[0]) + (g - p[1]) * (g - p[1]) + (b - p[2]) * (b - p[2]);
+        if (d < bd) { bd = d; best = i; }
+      }
+      return best;
+    };
+  }
+
+  /* ---------- GIF89a 编码 ---------- */
+  function gifLZW(out, pix, minCode) {
+    const clear = 1 << minCode, eoi = clear + 1;
+    let size = minCode + 1, next = eoi + 1, dict = new Map();
+    const bytes = []; let bitBuf = 0, bitCnt = 0;
+    const emit = c => {
+      bitBuf |= c << bitCnt; bitCnt += size;
+      while (bitCnt >= 8) { bytes.push(bitBuf & 255); bitBuf >>= 8; bitCnt -= 8; }
+    };
+    out.push(minCode); emit(clear);
+    let cur = pix[0];
+    for (let i = 1; i < pix.length; i++) {
+      const k = pix[i], key = cur * 4096 + k;
+      if (dict.has(key)) { cur = dict.get(key); continue; }
+      emit(cur);
+      if (next < 4096) { dict.set(key, next++); if (next > (1 << size) && size < 12) size++; }
+      else { emit(clear); dict = new Map(); next = eoi + 1; size = minCode + 1; }
+      cur = k;
+    }
+    emit(cur); emit(eoi);
+    if (bitCnt > 0) bytes.push(bitBuf & 255);
+    for (let i = 0; i < bytes.length; i += 255) {
+      const ch = bytes.slice(i, i + 255); out.push(ch.length, ...ch);
+    }
+    out.push(0);
+  }
+  function encodeGIF(frames, W, H, delayMs, pal) {
+    let bits = 1; while ((1 << bits) < pal.length) bits++;
+    if (bits > 8) bits = 8;
+    const size = 1 << bits, o = [];
+    for (const ch of 'GIF89a') o.push(ch.charCodeAt(0));
+    o.push(W & 255, W >> 8, H & 255, H >> 8, 0xF0 | (bits - 1), 0, 0);
+    for (let i = 0; i < size; i++) {
+      const p = pal[i] || [0, 0, 0]; o.push(p[0], p[1], p[2]);
+    }
+    o.push(0x21, 0xFF, 0x0B);
+    for (const ch of 'NETSCAPE2.0') o.push(ch.charCodeAt(0));
+    o.push(3, 1, 0, 0, 0);
+    for (const f of frames) {
+      o.push(0x21, 0xF9, 4, 0, (delayMs / 10) & 255, (delayMs / 10) >> 8, 0, 0);
+      o.push(0x2C, 0, 0, 0, 0, W & 255, W >> 8, H & 255, H >> 8, 0);
+      gifLZW(o, f, bits);
+    }
+    o.push(0x3B);
+    return new Uint8Array(o);
+  }
+
+  /* ---------- 逐帧渲染：墨滴晕开 ---------- */
+  function frames(W, H, N) {
+    const src = flatten(bgColor());
+    const out = document.createElement('canvas');
+    out.width = W; out.height = H;
+    const c = out.getContext('2d', { willReadFrequently: true });
+    const cx = W / 2, cy = H / 2;
+    const R = Math.hypot(W, H) / 2 * 1.06;
+    const frameList = [];
+    for (let i = 0; i < N; i++) {
+      const t = i / (N - 1);
+      const e = 1 - Math.pow(1 - t, 3);              // easeOutCubic
+      const r = R * e;
+      c.save();
+      c.fillStyle = bgColor();
+      c.fillRect(0, 0, W, H);
+      c.beginPath();
+      c.arc(cx, cy, r, 0, Math.PI * 2);
+      c.clip();
+      c.drawImage(src, 0, 0, W, H);
+      c.restore();
+      frameList.push(c.getImageData(0, 0, W, H).data);
+    }
+    return frameList;
+  }
+
+  /* ---------- 按钮 ---------- */
+  function mkBtn(label, fn) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.className = saveEl ? saveEl.className : '';
+    b.style.cssText = 'font-family:inherit;font-size:14px;padding:10px 20px;border-radius:6px;' +
+      'border:1px solid #d8d0c0;background:#fff;color:#3a362e;cursor:pointer;margin:0 6px';
+    b.onclick = fn;
+    return b;
+  }
+  function note(msg) {
+    let el = document.getElementById('expnote');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'expnote';
+      el.style.cssText = 'margin-top:10px;font-size:13px;color:#b3271e;min-height:20px';
+      saveEl.parentNode.parentNode.insertBefore(el, saveEl.parentNode.nextSibling);
+    }
+    el.textContent = msg;
+  }
+  function exportJPG() {
+    try {
+      const a = document.createElement('a');
+      a.href = flatten(bgColor()).toDataURL('image/jpeg', 0.93);
+      a.download = BASE + '.jpg'; a.click();
+      note('已保存 ' + BASE + '.jpg ✓');
+      setTimeout(() => note(''), 3000);
+    } catch (e) { note('导出失败：' + e.message); }
+  }
+  function exportGIF() {
+    note('正在生成动图…');
+    setTimeout(function () {
+      try {
+        const W = Math.min(540, cv.width), H = Math.round(cv.height * W / cv.width);
+        const raw = frames(W, H, 12);
+        // 采样建调色板
+        const samples = [];
+        for (let f = 0; f < raw.length; f += 3) {
+          const d = raw[f];
+          for (let i = 0; i < d.length; i += 4 * 97) samples.push([d[i], d[i + 1], d[i + 2]]);
+        }
+        const pal = medianCut(samples, 96);
+        const map = buildMapper(pal);
+        const fr = raw.map(d => {
+          const idx = new Uint8Array(W * H);
+          for (let i = 0, j = 0; i < idx.length; i++, j += 4) idx[i] = map(d[j], d[j + 1], d[j + 2]);
+          return idx;
+        });
+        for (let k = 0; k < 4; k++) fr.push(fr[fr.length - 1]);
+        const gif = encodeGIF(fr, W, H, 75, pal);
+        const url = URL.createObjectURL(new Blob([gif], { type: 'image/gif' }));
+        const a = document.createElement('a');
+        a.href = url; a.download = BASE + '.gif'; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        note('已保存 ' + BASE + '.gif ✓（' + Math.round(gif.length / 1024) + ' KB）');
+        setTimeout(() => note(''), 4000);
+        window.__gifLen = gif.length; window.__gifBytes = gif;
+      } catch (e) { note('动图导出失败：' + e.message); }
+    }, 30);
+  }
+  const bj = mkBtn('存 JPG', exportJPG);
+  const bg = mkBtn('存动图', exportGIF);
+  saveEl.parentNode.insertBefore(bj, saveEl.nextSibling);
+  saveEl.parentNode.insertBefore(bg, bj.nextSibling);
+  window.__exportJPG = exportJPG;
+  window.__exportGIF = exportGIF;
+  /* 自检钩子：URL 带 #selftest 时自动跑一次导出并把结果写进 DOM（便于自动化验证） */
+  if (location.hash.indexOf('selftest') >= 0) {
+    setTimeout(function () {
+      try {
+        exportGIF();
+        setTimeout(function () {
+          var _b = window.__gifBytes, _s = '';
+          for (var _i = 0; _i < _b.length; _i += 8192)
+            _s += String.fromCharCode.apply(null, _b.subarray(_i, _i + 8192));
+          document.body.insertAdjacentHTML('beforeend',
+            '<p id="gilen">GIF ' + (window.__gifLen || 0) + '</p><p id="gifb64">' + btoa(_s) + '</p>');
+        }, 4000);
+      } catch (e) {
+        document.body.insertAdjacentHTML('beforeend', '<p id="gilen">ERR ' + e.message + '</p>');
+      }
+    }, 900);
+  }
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101212"><title>游玩作品 · 小焕的创意游乐场</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body class="player-body">
+ <header class="player-bar"><a class="back" href="./#collection">← 回到游乐场</a><h1 class="player-title" id="title">正在打开作品</h1><div class="player-tools"><label><span class="sr-only" hidden>选择作品版本</span><select id="variant" aria-label="选择作品版本"></select></label><button id="fullscreen">全屏游玩 ↗</button><a id="download" download>下载离线版 ↓</a></div></header>
+ <aside class="player-info"><p id="guide"></p><a id="source" target="_blank" rel="noopener">源码与来源 ↗</a></aside>
+ <main class="frame-shell" id="frame-shell"><div class="loading" id="loading"><span>给灵感一点时间。</span><small>正在加载作品，字体较大的作品首次打开可能稍慢。</small></div><iframe id="frame" title="互动作品" allow="camera; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe></main>
+ <noscript><p>请启用 JavaScript，或回到首页直接打开独立作品。</p></noscript>
+ <script type="module" src="player.mjs"></script>
+</body>
+</html>

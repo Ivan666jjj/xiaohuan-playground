@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>墨象 · 把字写成一幅抽象画</title>
+
+<!-- 机器可读的署名信息（不显示） -->
+<meta name="author" content="严毓焕 (Yan Yuhuan)">
+<meta name="license" content="页面代码: MIT | 篆书字形: 开元小篆 (SIL OFL 1.1) + 全字库说文解字 (OGDL-Taiwan-1.0) | 甲骨文字形: 鏡原 Oracular (SIL OFL 1.1)">
+<meta name="glyph-sources" content="1) kaiyuan-small-seal-font, SIL Open Font License 1.1, https://github.com/frankslin/kaiyuan-small-seal-font | 2) 數位發展部，CNS11643中文標準交換碼全字庫網站（全字庫說文解字 TrueType 字型，CMEX 製作）, 政府資料開放授權條款－第 1 版, https://www.cns11643.gov.tw">
+<meta name="glyph-license-note" content="OGDL-Taiwan-1.0 顯名聲明：數位發展部，CNS11643中文標準交換碼全字庫網站，https://www.cns11643.gov.tw">
+
+<!--
+  ══════════════════════════════════════════════════════════════════════════
+  墨象 · 篆书抽象画 ／ 字形来源与授权声明
+  （本源代码内署名，页面不显示；查看网页源代码即可看到本段）
+  ══════════════════════════════════════════════════════════════════════════
+
+  本页面显示的篆书字形不是本项目绘制的。字形轮廓来自以下两方：
+
+  ┌─ 1) 开元小篆（Kaiyuan Small Seal Font）── 主要字形来源
+  │  来源：https://github.com/frankslin/kaiyuan-small-seal-font
+  │  授权：SIL Open Font License 1.1（全文见项目内 KaiyuanSeal-OFL.txt）
+  │  要求：保留版权声明与 OFL 全文；衍生字体不得单独使用 "Kaiyuan" 作字体名。
+  └─ 本字体中约 11,081 个小篆码位来自它。
+
+  ┌─ 2) 臺灣「全字庫說文解字」TrueType 字型（CMEX 製作）── 补缺来源
+  │  授权：《政府資料開放授權條款－第 1 版》(OGDL-Taiwan-1.0)
+  │  显名义务（OGDL 强制条款；未尽显名标示义务者，视为自始未取得授权）：
+  │        數位發展部，CNS11643中文標準交換碼全字庫網站
+  │        https://www.cns11643.gov.tw
+  └─ 本字体中补缺的部分来自它。
+
+  ┌─ 3) 鏡原甲骨文字庫（Oracular）── 可选的第二套字形，非本字体组成部分
+  │  来源：https://oracular.azurewebsites.net/（作者 Peichao Qin）
+  │  授权：SIL Open Font License 1.1（全文见项目内 Oracular-OFL.txt）
+  │  说明：按 BMP 码位子集化后内嵌（原 17.3 MB -> 0.40 MB）；只覆盖 1,425 个汉字。
+  └─ 网页「字形」下拉切到甲骨文时才使用它。
+
+  ══════════════════════════════════════════════════════════════════════════
+  本页面自制部分：抽象画的五种画法与全部代码，作者 严毓焕 (Yan Yuhuan)，
+  代码以 MIT 许可发布。
+
+  画法参考（艺术史上的文脉，非作品挪用）：
+    · 静 · Brice Marden《Cold Mountain》系列（1988–1991）
+    · 烈 · 井上有一及其「墨人会」
+    · 郁 · Jackson Pollock 的行动绘画
+    · 逸 · 东巴文（纳西族象形文字）
+    · 空 · Mark Rothko 的色域绘画
+    · 狂 · 当代书象（浓墨大字 + 洋红色带 + 大小字错落）
+  「抽象画一旦和文字结合起来，从形式上看是抽象的，但文字是带有内容的。」（谷文达）
+  ══════════════════════════════════════════════════════════════════════════
+-->
+<style>
+  /* 鏡原甲骨文字庫（Oracular）v1.001 —— SIL OFL 1.1，子集化后内嵌 */
+  @font-face {
+    font-family: 'JiaGuWenLocal';
+    src: local('Oracular'),
+         url("../fonts/322b3dad8ce2558a.woff2") format('woff2');
+    font-display: block;
+  }
+  select {
+    width: 100%; padding: 9px 10px; font-family: inherit; font-size: 13.5px;
+    color: #4f463a; background: #fffdf8; border: 1.5px solid #ddd7c9;
+    border-radius: 8px; outline: none;
+  }
+
+  /* 优先用系统已安装的 Shuowen Seal；没装则读同目录的 ShuowenSeal.ttf */
+  @font-face {
+    font-family: 'ShuowenSeal';
+    src: local('Shuowen Seal'), local('ShuowenSeal'),
+         url("../fonts/851245682a23e8f9.woff2") format('woff2');
+    font-display: block;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 26px 16px 48px;
+    background: #efede8; color: #2b2b2b;
+    font-family: "Kaiti SC", "KaiTi", "STKaiti", serif;
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 100vh;
+  }
+  h1 { font-size: 21px; font-weight: normal; letter-spacing: .34em; margin: 0 0 6px; text-indent: .34em; }
+  .sub { font-size: 12.5px; color: #8a8378; letter-spacing: .08em; margin-bottom: 22px; }
+  .panel { width: 100%; max-width: 460px; }
+    .step {
+    font-size: 12px; color: #9a9184; letter-spacing: .1em;
+    margin: 0 0 7px 3px; display: flex; align-items: center; gap: 6px;
+  }
+  .step::after { content: ''; flex: 1; height: 1px; background: #e2ddd2; }
+  .field { display: flex; gap: 8px; margin-bottom: 14px; }
+  input {
+    flex: 1; padding: 12px 14px; font-size: 18px; font-family: inherit;
+    color: #2b2b2b; background: #fffdf8; border: 1.5px solid #d8d2c4;
+    border-radius: 8px; outline: none; text-align: center; letter-spacing: .1em;
+  }
+  input:focus { border-color: #a89f8e; }
+  button {
+    padding: 12px 20px; font-size: 16px; font-family: inherit;
+    color: #fff; background: #8a6f4a; border: none; border-radius: 8px;
+    cursor: pointer; white-space: nowrap;
+  }
+  button:active { background: #6f5839; }
+  .moods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+  .mood {
+    padding: 10px 2px 8px; border-radius: 8px; cursor: pointer;
+    background: #fffdf8; border: 1.5px solid #ddd7c9; text-align: center;
+    transition: .15s; user-select: none;
+  }
+  .mood .zi { font-size: 20px; display: block; margin-bottom: 3px; }
+  .mood .ref { font-size: 9.5px; color: #a39a8c; line-height: 1.25; display: block; }
+  .mood:hover { border-color: #b9ad97; }
+  .mood.on { border-color: #8a6f4a; background: #f6f1e7; }
+  .mood.on .zi { color: #8a6f4a; }
+  .seg { display: flex; gap: 6px; margin: 0 0 10px 3px; }
+  .seg button {
+    flex: 1; padding: 9px 0; font-family: inherit; font-size: 14px; cursor: pointer;
+    color: #5d5346; background: #fffdf8; border: 1.5px solid #ddd7c9;
+    border-radius: 8px; transition: .15s;
+  }
+  .seg button:hover { border-color: #b9ad97; }
+  .seg button.on { color: #fff; background: #8a6f4a; border-color: #8a6f4a; }
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 8px 3px; }
+  .sw {
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+    border: 2px solid transparent; box-shadow: 0 1px 5px rgba(0,0,0,.2); transition: .15s;
+  }
+  .sw:hover { transform: scale(1.08); }
+  .sw.on { border-color: #8a6f4a; transform: scale(1.14); }
+  .tip { font-size: 12px; color: #8a8378; margin: 10px 0 16px; line-height: 1.65; min-height: 20px; }
+  canvas {
+    width: 100%; height: auto; display: block; border-radius: 10px;
+    box-shadow: 0 4px 22px rgba(0,0,0,.13); background: #fff;
+  }
+  .acts { display: flex; gap: 10px; margin-top: 16px; }
+  a.save, button.re {
+    flex: 1; text-align: center; padding: 12px 0; font-size: 15px; font-family: inherit;
+    text-decoration: none; border-radius: 8px; cursor: pointer; border: none;
+  }
+  a.save { color: #fff; background: #8a6f4a; }
+  button.re { color: #5d5346; background: #fffdf8; border: 1.5px solid #ddd7c9; }
+  .foot {
+    max-width: 460px; margin-top: 30px; font-size: 11.5px; color: #9a9284; line-height: 1.85;
+  }
+  .foot b { color: #7d7466; font-weight: normal; }
+  .foot .h { color: #6f6759; letter-spacing: .1em; display: block; margin-bottom: 4px; }
+</style>
+<link rel="icon" href="data:,">
+</head>
+<body>
+
+<h1>墨象</h1>
+<div class="sub">把字写成一幅抽象画</div>
+
+<div class="panel">
+  <div class="step">① 输入文字</div>
+  <div class="field">
+    <input id="text" maxlength="8" value="小焕" autocomplete="off" spellcheck="false">
+    <button id="go">生成</button>
+  </div>
+  <div class="step">② 选心境</div>
+  <div class="moods" id="moods"></div>
+  <div style="margin-top:6px"><select id="fontsel" title="字形"></select></div>
+  <div class="step">③ 选排版</div>
+  <div class="seg" id="dirs"></div>
+  <div class="step">④ 选墨色</div>
+  <div class="swatches" id="swatches"></div>
+  <div class="tip" id="tip"></div>
+  <canvas id="cv" width="1080" height="1350"></canvas>
+  <div class="step">⑤ 保存</div>
+  <div class="acts">
+    <a class="save" id="save" download="墨象.png">保存图片</a>
+    <button class="re" id="re">换一张</button>
+  </div>
+</div>
+
+<div class="foot">
+  <span class="h">参 考</span>
+  <b>静</b> · Brice Marden《Cold Mountain》，以极简线条承接书法的行气与留白<br>
+  <b>烈</b> · 井上有一，单字成象，「丢掉文字，我才明白了书写的精彩」<br>
+  <b>郁</b> · Jackson Pollock，行动绘画：笔迹本身就是情绪的轨迹<br>
+  <b>逸</b> · 东巴文（纳西象形文字），把字还原成画<br>
+  <b>空</b> · Mark Rothko，色域里浮出一个字<br>
+  <span style="display:block;margin-top:10px;color:#b0a89a">
+    篆形取自《说文解字》刻本；「抽象画一旦和文字结合起来，从形式上看是抽象的，但文字是带有内容的。」（谷文达）
+  </span>
+</div>
+
+<script>
+// ── 旧浏览器兼容：roundRect 与 canvas filter（Safari 16.4 以前没有）──
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    const v = Array.isArray(r) ? r : [r, r, r, r];
+    const [a, b, c, d] = v.length === 4 ? v : [v[0], v[0], v[0], v[0]];
+    this.moveTo(x + a, y);
+    this.lineTo(x + w - b, y);
+    this.quadraticCurveTo(x + w, y, x + w, y + b);
+    this.lineTo(x + w, y + h - c);
+    this.quadraticCurveTo(x + w, y + h, x + w - c, y + h);
+    this.lineTo(x + d, y + h);
+    this.quadraticCurveTo(x, y + h, x, y + h - d);
+    this.lineTo(x, y + a);
+    this.quadraticCurveTo(x, y, x + a, y);
+    this.closePath();
+    return this;
+  };
+}
+const CAN_FILTER = (() => {
+  try {
+    const c = document.createElement('canvas').getContext('2d');
+    c.filter = 'blur(2px)';
+    return c.filter === 'blur(2px)';
+  } catch (e) { return false; }
+})();
+
+// ══════════════════════════════════════════════════════════
+//  墨象 —— 古文字 × 抽象画
+// ══════════════════════════════════════════════════════════
+const W = 1080, H = 1350;
+const cv = document.getElementById('cv');
+cv.width = W; cv.height = H;
+const ctx = cv.getContext('2d', { willReadFrequently: true });
+
+const KAI  = '"Kaiti SC","KaiTi","STKaiti",serif';
+
+// 字形可选：小篆 / 甲骨文，两份都已内嵌
+const FONTS = [
+  { id:'seal', name:'小篆（Shuowen Seal）', css:'"ShuowenSeal","Shuowen Seal",serif', probe:'ShuowenSeal' },
+  { id:'jg',   name:'甲骨文（鏡原 Oracular）', css:'"JiaGuWenLocal","Oracular",serif', probe:'JiaGuWenLocal' },
+];
+let fontCss = FONTS[0].css;
+let usingJG = false;
+
+// 墨色可选（第一格「墨」= 用每个心境自己的色）
+const COLORS = [
+  { name:'墨',   v:null },
+  { name:'朱砂', v:'#b3271e' },
+  { name:'靛青', v:'#1f3a68' },
+  { name:'石绿', v:'#2f6b4f' },
+  { name:'赭石', v:'#8a5a2b' },
+  { name:'紫',   v:'#5b3a70' },
+  { name:'金',   v:'#a8801f' },
+  { name:'黛',   v:'#46525e' },
+];
+let inkOverride = null;
+
+// 排版方式
+const DIRS = [
+  { id:'v', name:'竖排' },
+  { id:'h', name:'横排' },
+  { id:'r', name:'随机' },
+];
+
+// 鏡原甲骨文字庫覆盖的汉字（1425 个），用于缺字检测
+const JG_SET = new Set("一丁丂七丄丅万三上下不丑且世丘丙丞並丨丩中丮丯丶丹乂乃乇之乍乎乘乙九乳亅事二于云互五井亘亞亟亡亢交亥亦京亯亳人亼今介仌从令以仲任企伇伊伐休伓伯佑何余作使侃來侑侖侚侜侯侵係俔俘保俞倗倿偁偪備傳僕允元兄兆兇先光克兌兒兔兕入八公六兮共兵其具典冉冊再冎冏冑冒冓冕冗冟冠几凡凵出函刀刃分刈刓刖刜初刞刢利刪刵剆則剌剛剢剮劓力劦助勞勹勻勿匄包匕化北匚匡匬匸匿區十千卅升午卌卒協南卜占卣卩卯印危卲即厀厂厗厚厷去叀參又叉及友収叔取受叜叟口古句叩召可叱史右叵叶司各合吉同名吏向吕君吝吢启吹吽吾呂呇呈告周呼咎咰咸品員哭唐唬唯啄商問啓啚啟喁喜喦喪單嗇嘉噎噚嚚嚨嚮囗四囟因囧困囿圂圅圉圍土圣在圭坎坐坕垂城埜埶執基堇堪堯塞塵墉墾壅士壬声壴壺夂夆夌复夒夕夗夙多夜夢大夨天夫夬夭央失夷夸夾奏奚奠奡奭女奴奷她奻好如妃妊妌妍妝妞妣妥妯妸妹妻妾姀姃姒姓委姛姜姪姫姬姼娃娅娕娖娘娠娥娩娶婡婢婤婦婪媚媟媳媴嫀嬂嬉嬣孉子孕字孚孟季孨孫孰學孽宀宁它宄宅守安宋宏宓宕宗官定宛宜宣室宩宪宬宮宰害宵家宿寅寇寉寍寐寒寖寢寤寧寮寶封射將專尊尋對小尗尚尞尤尨就尸尹尻尾屎履屮屯屰山屵岫岳峀島巂巛川州巡巢工左巫己巳巴帀币市帚帛帝帥師帶干年幵并幼幽庇庚度庭庶康庸廌廣延建廼廾廿弃弋弓弔引弗弘弜弟彈彔彖彗彘彝彡彭彳彶彷往征待徉律後徏徒得徝從徠御復徵徹心必忒念恒恙恚息悤惄惠慶憂憐懋戈戉戊戌戍戎成我戒戓戔戕或戚戝戠截戴戶才扶承抎抑抔折抱拕振捪探搜撣擇擐擒攀攴攸改攻效敏敗教敝敢散敦斀文斗斝斤斧新方斿旁旅旋族旡既日旦旨早旬昃昌明昏易昔昕昜星春昷晉晝晦晨晵晶智暈暊暮暴曣曰曲更曹曾替會月有朊朋服朕朘朙望朝朢木未朮朱朿权杉杏杕杜杞束東杲杳杸杺枂析林枚枹枼柁柏柚柰柲柳栅栕栗栺栽桐桑桘梓棄棋棘森椎楙楚榆槀槁樁樂樹橐檀櫅櫑櫓櫜櫟欠次歆止正此步武歲歷歸歺死歿殁殊殞殟殬殳殷殸殺殻殼母每毓比氏民氒气水氵永求汊汏汒汜汝汪汫汰沁沈沉沑沓沖沙沚沝沬河油泉泊注泪洀洒洗洚洛洱洹洼涂涉涵涷淄淮深淵渞湄湡溫滅滳漁漅演潢潦潭潾澅澫濘濞濤濩濼瀘瀧瀼灂灌火灷災灾炈炋炎炘烄烈烓烕烖焚焛無焦焱煮煱熯熹燎燕燮爇爫爭爯爰爲爵父爻爽爾爿牆牛牝牟牡牢牧物牽犅犗犬狐狩狼狽猶獏獲獸獻率玉王玨珏琡琮瑟璞璧瓒瓜甗甘生用甫田由甲申甶男甹甾畀畋畏畐畕畜畢畫異疇疋疐疑疒疫疾痍痡瘥瘳癭癸癹登發白百皀皆皮皿盂益盖盜盟盡監盧目直相盾眀省眉眔眞眢眾睪瞽矢知石砋砓硪磬示社祀祈祉祏祐祖祗祝神祠祥祫祭祸祼禦禱禺禽禾秉秋秦稌稚稠稱稼稽穆穗穧突竂立竝竟童競竹竽笮笹箙簟米粦粯糞糸紤紷終絲絴綠編縶繇缶网罗罙罝罩置羆羈羊羌美羞羨義羴羽翊翌習翟翦翼老耊耋耑耒耤耳聀聑聝聞聯聲聶聽聾聿肆肇肉肘肜肩肱肵胵胶脽腹膏膠膺臣臤臧臨自臬臭至致臺臾臿舂興舊舌舎舝舞舟般艅良艱艸艹艿芋芟芻苑苞苟苣若苴茍茗茨茲莧莫莽萅萈萑萬葬蒚蒿蓐蓺蔑蔖蔡蕩薛薦薻虍虎虐虘虜虞虣虤虫虹蚤蛊蜀蝉蝠融螙蟺蠱衁行街衛衣衰袁裖裘褶襄襲西覃見覓視角解觳言訊訢設訮詽誅誖變诰谷豆豎豐豕豖豚豛象豪豭豰豸豹貝貞貪責貯買賈賓赤走踊躋身車輦轡辛辟辥辭辰辱農辳辵辶迅迺追逆逐途通速逢逸逾遘遝遠遣遤遭遲遼還邇邊邍邑邦郭鄉鄏鄰酉酌配酒酓醜釆采重量鉞鎷鑄鑊鑿長镸門閤闔阜阝阩阱防降陟陮陰陴陶陷陸陽階隥隹隺隻雀集雇雈雉雔雚雝雞雥雨雩雪雲雷雹震霋霍霖霝霰霸霾非面革鞠鞫韋響頁頂項順須頪頸頿顛風食飤飮飲飶飽餗饐饗首馘香馬駁駛駜騩騽驑驪高髙髟髦髭鬥鬮鬯鬱鬲鬳鬼鬽鬾魚魯鮏鯀鳥鳧鳩鳳鳴鳶鳸鴻鷄鷢鹵鹿麇麋麐麑麓麗麝麥黃黍黑黹黽鼄鼉鼎鼓鼠鼻齊齒齲龍龐龓龔龖龜龝龞龠龢");
+
+// ── 五个心境：每个对应一位艺术家 / 一种文脉 ──
+const MOODS = [
+  { key: 'jing', zi: '静', ref: 'Marden',  bg: '#f7f5f0', ink: '#2d3b43', accent: '#8ba4ae', mood: '寂',
+    note: '留白比字更响', draw: drawMarden },
+  { key: 'lie',  zi: '烈', ref: '井上有一', bg: '#faf7f2', ink: '#161514', accent: '#b3271e', mood: '烈',
+    note: '一个字，砸下去', draw: drawInoue, sizeBoost: 1.36 },
+  { key: 'yu',   zi: '郁', ref: 'Pollock', bg: '#1a1c21', ink: '#93a2b3', accent: '#cbb79b', mood: '郁',
+    note: '笔迹就是情绪的轨迹', draw: drawPollock },
+  { key: 'yi',   zi: '逸', ref: '东巴文',  bg: '#efe6d5', ink: '#57432e', accent: '#9a7038', mood: '逸',
+    note: '字是画出来的', draw: drawDongba },
+  { key: 'kong', zi: '空', ref: 'Rothko',  bg: '#e9e5de', ink: '#6d6157', accent: '#8d4a3f', mood: '空',
+    note: '色里浮出一个字', draw: drawRothko },
+  { key: 'kuang', zi: '狂', ref: '书象', bg: '#f4f1ea', ink: '#16130f', accent: '#e0007a', mood: '狂',
+    note: '浓墨压色带，小字散落', draw: drawKuang },
+];
+let current = MOODS[0];
+
+// ── 工具 ──
+let seed = (Date.now() ^ 0x9e3779b9) >>> 0;
+function rng() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+function rr(a, b) { return a + (b - a) * rng(); }
+function pick(arr) { return arr[(rng() * arr.length) | 0]; }
+function hex2rgba(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+function text() { return (document.getElementById('text').value || '小焕').trim().slice(0, 8); }
+
+// ── 排版：横排 / 竖排 / 随机，字多了自动分列（竖）或分行（横）──
+// 字号用二分搜索求「能塞进可用区的最大值」，不再按字数硬分档。
+const LINE_GAP = 1.26;   // 字间距
+const AXIS_GAP = 1.34;   // 列间距 / 行间距
+const AW = W - 180, AH = H - 280;   // 可用区（避开四边与底部落款）
+
+let dirMode = 'v';       // 'v' 竖排 | 'h' 横排 | 'r' 随机
+function resolveDir() {
+  if (dirMode !== 'r') return dirMode;
+  return rng() < 0.5 ? 'v' : 'h';
+}
+
+// 二分搜索最大字号：让整体排布刚好放进可用区
+function bestSize(n, dir) {
+  const along  = dir === 'v' ? AH : AW;   // 字排列方向的可长
+  const across = dir === 'v' ? AW : AH;   // 换列/换行方向的可宽
+  let lo = 6, hi = Math.min(AW, AH);
+  for (let i = 0; i < 34; i++) {
+    const s = (lo + hi) / 2;
+    const per = Math.max(1, Math.floor(along / (s * LINE_GAP)));
+    const lines = Math.ceil(n / per);
+    if (lines * s * AXIS_GAP <= across + 0.5) lo = s; else hi = s;
+  }
+  return Math.max(6, lo);
+}
+
+// 算出每个字的位置。竖排从右往左、横排从上往下，末列/末行居中。
+function placeGlyphs(n, dir) {
+  // 个别心境可以自带放大系数（比如「烈」—— 井上有一本来就是巨幅）
+  const boost = (current && current.sizeBoost) || 1;
+  const size = (n <= 1 ? Math.min(AW, AH) * 0.50 : bestSize(n, dir)) * boost;
+  const gap = size * LINE_GAP, axis = size * AXIS_GAP;
+  const along = dir === 'v' ? AH : AW;
+  const per = Math.max(1, Math.floor(along / gap));
+  const lines = Math.ceil(n / per);
+  const pos = [];
+  for (let i = 0; i < n; i++) {
+    const line = Math.floor(i / per), idx = i % per;
+    const cnt = Math.min(per, n - line * per);
+    if (dir === 'v') {
+      const x = W / 2 + (lines - 1) * axis / 2 - line * axis;
+      const y0 = H / 2 - (cnt - 1) * gap / 2;
+      pos.push([x, y0 + idx * gap]);
+    } else {
+      const y = H / 2 + (lines - 1) * axis / 2 - line * axis;
+      const x0 = W / 2 - (cnt - 1) * gap / 2;
+      pos.push([x0 + idx * gap, y]);
+    }
+  }
+  return { size, pos };
+}
+
+// 把字排到画面上。fn 决定是填还是描。
+function eachGlyph(g, fn) {
+  const chars = Array.from(text());
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const { size, pos } = placeGlyphs(chars.length, resolveDir());
+  g.font = `${size}px ${fontCss}`;
+  chars.forEach((ch, i) => fn(g, ch, pos[i][0], pos[i][1]));
+}
+const fillGlyph   = (g) => eachGlyph(g, (g, ch, x, y) => g.fillText(ch, x, y));
+const strokeGlyph = (g) => eachGlyph(g, (g, ch, x, y) => g.strokeText(ch, x, y));
+
+// 字形掩膜：用来做点采样（滴洒、象形肌理）
+function makeMask() {
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.fillStyle = '#000';
+  fillGlyph(g);
+  return c;
+}
+function sampleMask(mask, want) {
+  const g = mask.getContext('2d', { willReadFrequently: true });
+  const d = g.getImageData(0, 0, W, H).data;
+  const idx = [];
+  for (let i = 3; i < d.length; i += 4) if (d[i] > 120) idx.push((i - 3) >> 2);
+  if (!idx.length) return [];
+  const out = [];
+  for (let i = 0; i < want; i++) {
+    const p = idx[(rng() * idx.length) | 0];
+    out.push([p % W, (p / W) | 0]);
+  }
+  return out;
+}
+
+// 把字形掩膜「膨胀」一圈 —— 井上有一的墨会糊成块面，相邻笔画粘在一起，
+// 这跟单纯加粗不一样：它填的是笔画之间的缝。
+function dilateMask(src, r) {
+  const c = document.createElement('canvas');
+  c.width = src.width; c.height = src.height;
+  const g = c.getContext('2d');
+  const N = 18;
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2;
+    g.drawImage(src, Math.cos(a) * r, Math.sin(a) * r);
+  }
+  // 再补一圈内层，边缘不至于太毛
+  g.drawImage(src, 0, 0);
+  return c;
+}
+
+// 只取字形「边缘」的像素点 —— 飞白应该出在笔画的边上，不是把字内部掏空
+function edgePoints(mask, want) {
+  const g = mask.getContext('2d', { willReadFrequently: true });
+  const d = g.getImageData(0, 0, W, H).data;
+  const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 0 : d[((y * W + x) << 2) + 3];
+  const out = [];
+  for (let i = 0; i < want * 60 && out.length < want; i++) {
+    const x = (rng() * W) | 0, y = (rng() * H) | 0;
+    if (at(x, y) < 120) continue;                       // 不在字形里
+    // 顺便算出「朝外」是哪一边 —— 飞白要顺着这个方向散出去，像笔锋的毛刺
+    let dx = 0, dy = 0;
+    if (at(x - 7, y) < 120) dx -= 1;
+    if (at(x + 7, y) < 120) dx += 1;
+    if (at(x, y - 7) < 120) dy -= 1;
+    if (at(x, y + 7) < 120) dy += 1;
+    if (dx || dy) out.push([x, y, dx, dy]);
+  }
+  return out;
+}
+
+// 纸纹：一层极淡的噪点，让画面不像屏幕
+function paper(g, cfg, strength) {
+  const n = strength * 9000;
+  for (let i = 0; i < n; i++) {
+    g.fillStyle = rng() > .5 ? hex2rgba('#000000', rr(.008, .03)) : hex2rgba('#ffffff', rr(.02, .06));
+    g.fillRect(rr(0, W), rr(0, H), rr(1, 3.4), rr(1, 3.4));
+  }
+}
+
+// 小楷落款
+function sign(g, cfg, dark) {
+  g.save();
+  g.textAlign = 'right'; g.textBaseline = 'alphabetic';
+  g.font = `30px ${KAI}`;
+  g.fillStyle = dark ? hex2rgba('#ffffff', .42) : hex2rgba(cfg.ink, .5);
+  g.fillText(text(), W - 78, H - 118);
+  g.font = `22px ${KAI}`;
+  g.fillStyle = dark ? hex2rgba('#ffffff', .3) : hex2rgba(cfg.ink, .38);
+  g.fillText(`心境·${cfg.mood}`, W - 78, H - 80);
+  g.restore();
+}
+
+// ══ 一 · 静 · 线场（Brice Marden）══════════════════════════
+// 只描轮廓，靠几十道错位的细线堆出「行气」
+function drawMarden(g, cfg, mask) {
+  g.fillStyle = cfg.bg; g.fillRect(0, 0, W, H);
+  paper(g, cfg, 1);
+
+  for (let pass = 0; pass < 3; pass++) {
+    const color = pass === 2 ? cfg.accent : cfg.ink;
+    const count = pass === 2 ? 10 : 26;
+    for (let i = 0; i < count; i++) {
+      g.save();
+      g.globalAlpha = pass === 2 ? rr(.07, .13) : rr(.10, .24);
+      g.strokeStyle = color;
+      g.lineWidth = pass === 2 ? rr(1.6, 3.2) : rr(.6, 1.6);
+      g.translate(rr(-34, 34), rr(-34, 34));
+      strokeGlyph(g);
+      g.restore();
+    }
+  }
+  // 一道横线压住，像画册里的分栏
+  g.strokeStyle = hex2rgba(cfg.ink, .16);
+  g.lineWidth = 1;
+  g.beginPath(); g.moveTo(96, H * .5 + 300); g.lineTo(W - 96, H * .5 + 300); g.stroke();
+  sign(g, cfg, false);
+}
+
+// ══ 二 · 烈 · 墨象（井上有一）══════════════════════════════
+// 反复叠印出墨的浓淡，再用 destination-out 擦出飞白
+function drawInoue(g, cfg, mask) {
+  const chars = Array.from(text());
+  // 破格：整块字不一定居中，允许贴边（像他一幅只占一角）
+  const OFFX = rr(-W * 0.06, W * 0.06);
+  const OFFY = rr(-H * 0.04, H * 0.04);
+
+  g.fillStyle = cfg.bg; g.fillRect(0, 0, W, H);
+  paper(g, cfg, .7);
+
+  const at = (fn) => {
+    g.save();
+    g.translate(OFFX, OFFY);
+    fn();
+    g.restore();
+  };
+
+  // 1) 笔画粘连：把字形膨一圈，让相邻笔画糊成块面（他的墨是「砸」上去的）
+  const FAT = dilateMask(mask, Math.max(6, placeGlyphs(chars.length, 'v').size * 0.032));
+  at(() => {
+    g.save();
+    if (CAN_FILTER) g.filter = 'blur(4px)';     // 湿墨只晕一点点，晕多了就成灰雾
+    g.globalAlpha = .42;
+    g.fillStyle = cfg.ink;
+    g.drawImage(FAT, 0, 0);
+    g.restore();
+  });
+
+  // 2) 主墨：字形本体，但内部要有「一笔从湿到枯」的浓淡，
+  //    不是整字一个色。用渐变 + source-in 抠进字形里。
+  for (let i = 0; i < 13; i++) {
+    at(() => {
+      g.save();
+      g.globalAlpha = i >= 11 ? 1 : rr(.18, .34);
+      g.fillStyle = cfg.ink;
+      g.translate(rr(-8, 8), rr(-8, 8));
+      const sx = rr(.985, 1.02), sy = rr(.985, 1.02);
+      g.translate(W / 2, H / 2); g.scale(sx, sy); g.rotate(rr(-.012, .012)); g.translate(-W / 2, -H / 2);
+      fillGlyph(g);
+      g.restore();
+    });
+  }
+  // 渐变过一遍：上半湿、下半枯（他的竖笔基本都这样）
+  at(() => {
+    g.save();
+    const gr = g.createLinearGradient(0, H * 0.18, 0, H * 0.92);
+    gr.addColorStop(0, hex2rgba(cfg.bg, 0));       // 顶部不动
+    gr.addColorStop(.55, hex2rgba(cfg.bg, .05));
+    gr.addColorStop(1, hex2rgba(cfg.bg, .22));     // 底部微微擦淡（不能多，多了就灰）
+    g.fillStyle = gr;
+    fillGlyph(g);
+    g.restore();
+  });
+
+  // 3) 飞白：只擦边缘，而且顺着笔画扫（不是满画布乱划）
+  g.globalCompositeOperation = 'destination-out';
+  at(() => {
+    const edge = edgePoints(mask, 150);
+    for (const [x, y, dx, dy] of edge) {
+      // 朝「外面」那一边扫出去，像笔锋分叉的枯丝；不是压在字上画白线
+      const len = rr(6, 30);
+      const ux = dx * rr(.55, 1.1), uy = dy * rr(.55, 1.1);
+      g.strokeStyle = `rgba(0,0,0,${rr(.22, .68)})`;
+      g.lineWidth = rr(.9, 2.6);
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(x, y);
+      g.quadraticCurveTo(x + ux * len * .6 + rr(-3, 3), y + uy * len * .6 + rr(-3, 3),
+                         x + ux * len + rr(-4, 4), y + uy * len + rr(-4, 4));
+      g.stroke();
+    }
+    // 飞出去的碎点，也朝外
+    for (let i = 0; i < 26; i++) {
+      const q = edge[(rng() * edge.length) | 0];
+      if (!q) break;
+      const l = rr(3, 22);
+      g.fillStyle = `rgba(0,0,0,${rr(.3, .75)})`;
+      g.beginPath(); g.arc(q[0] + q[2] * l + rr(-3, 3), q[1] + q[3] * l + rr(-3, 3), rr(.7, 2.8), 0, 7); g.fill();
+    }
+  });
+  g.globalCompositeOperation = 'source-over';
+
+  // 4) 溅墨：他落笔时周围常有甩出去的点
+  at(() => {
+    for (let i = 0; i < 26; i++) {
+      const [x, y] = [rr(120, W - 120), rr(120, H - 200)];
+      g.fillStyle = hex2rgba(cfg.ink, rr(.15, .6));
+      g.beginPath(); g.arc(x, y, rr(1.5, 6), 0, 7); g.fill();
+    }
+  });
+
+  // 5) 朱印（他的作品几乎都有）
+  g.save();
+  g.fillStyle = hex2rgba(cfg.accent, .9);
+  g.fillRect(W - 186, H - 206, 72, 72);
+  g.fillStyle = hex2rgba(cfg.bg, .85);
+  g.font = `42px ${KAI}`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('印', W - 150, H - 170);
+  g.restore();
+  sign(g, cfg, false);
+}
+
+// ══ 三 · 郁 · 滴洒（Pollock）══════════════════════════════
+// 在字形像素上采样，每个点甩出一道弧
+function drawPollock(g, cfg, mask) {
+  g.fillStyle = cfg.bg; g.fillRect(0, 0, W, H);
+
+  const body = sampleMask(mask, 2600);
+  for (const [x, y] of body) {
+    g.strokeStyle = hex2rgba(rng() > .14 ? cfg.ink : cfg.accent, rr(.25, .85));
+    g.lineWidth = rr(.8, 3.2);
+    g.beginPath();
+    g.moveTo(x, y);
+    g.bezierCurveTo(x + rr(-16, 16), y + rr(-16, 16), x + rr(-16, 16), y + rr(-16, 16), x + rr(-24, 24), y + rr(-24, 24));
+    g.stroke();
+  }
+  // 外围飞溅，让字「散」进画面
+  for (let i = 0; i < 430; i++) {
+    const x = rr(0, W), y = rr(0, H);
+    g.fillStyle = hex2rgba(rng() > .2 ? cfg.ink : cfg.accent, rr(.08, .5));
+    g.beginPath(); g.arc(x, y, rr(.7, 3.4), 0, 7); g.fill();
+  }
+  // 自下而上越来越淡，像记忆褪色
+  const fade = g.createLinearGradient(0, H * .55, 0, H);
+  fade.addColorStop(0, hex2rgba(cfg.bg, 0));
+  fade.addColorStop(1, hex2rgba(cfg.bg, .55));
+  g.fillStyle = fade; g.fillRect(0, H * .55, W, H * .45);
+  sign(g, cfg, true);
+}
+
+// ══ 四 · 逸 · 象形（东巴文）════════════════════════════════
+// 粗笔勾轮廓 + 点状肌理，像刻在岩壁上
+function drawDongba(g, cfg, mask) {
+  g.fillStyle = cfg.bg; g.fillRect(0, 0, W, H);
+  paper(g, cfg, 1.6);
+
+  // 粗轮廓，反复描，边缘毛
+  for (let i = 0; i < 16; i++) {
+    g.save();
+    g.globalAlpha = rr(.12, .3);
+    g.strokeStyle = rng() > .82 ? cfg.accent : cfg.ink;
+    g.lineWidth = rr(4, 11);
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    g.translate(rr(-5, 5), rr(-5, 5));
+    strokeGlyph(g);
+    g.restore();
+  }
+  // 笔画内部点状肌理
+  const pts = sampleMask(mask, 1500);
+  for (const [x, y] of pts) {
+    g.fillStyle = hex2rgba(cfg.ink, rr(.10, .5));
+    g.beginPath(); g.arc(x + rr(-3, 3), y + rr(-3, 3), rr(.8, 2.6), 0, 7); g.fill();
+  }
+  // 几条飞舞的刻痕
+  for (let i = 0; i < 26; i++) {
+    g.strokeStyle = hex2rgba(pick([cfg.ink, cfg.accent]), rr(.12, .38));
+    g.lineWidth = rr(1.5, 4);
+    const x = rr(60, W - 60), y = rr(60, H - 60);
+    g.beginPath();
+    g.moveTo(x, y);
+    g.quadraticCurveTo(x + rr(-70, 70), y + rr(-70, 70), x + rr(-110, 110), y + rr(-110, 110));
+    g.stroke();
+  }
+  sign(g, cfg, false);
+}
+
+// ══ 五 · 空 · 色域（Rothko）════════════════════════════════
+// 几块柔边色，字从色里浮出来
+function drawRothko(g, cfg, mask) {
+  g.fillStyle = cfg.bg; g.fillRect(0, 0, W, H);
+
+  const bands = [
+    [0.10, 0.30, '#7d5a52', .55],
+    [0.34, 0.58, cfg.accent, .42],
+    [0.62, 0.86, '#4a5a63', .48],
+  ];
+  for (const [t, b, col, a] of bands) {
+    const y0 = H * t, y1 = H * b;
+    g.save();
+    if (CAN_FILTER) {
+      g.filter = `blur(${rr(38, 62)}px)`;
+      g.fillStyle = hex2rgba(col, a);
+      g.fillRect(rr(70, 130), y0, W - rr(140, 260), y1 - y0);
+    } else {
+      // 不支持的浏览器（旧 Safari）：叠几层错位的半透明面，边缘一样是软的
+      for (let k = 0; k < 16; k++) {
+        g.fillStyle = hex2rgba(col, a * 0.11);
+        g.fillRect(rr(70, 130), y0 + k * 2.2, W - rr(140, 260), Math.max(4, (y1 - y0) - k * 4.4));
+      }
+    }
+    g.restore();
+  }
+
+  // 字极淡地浮在中央，像透过一层雾
+  g.save();
+  g.globalAlpha = CAN_FILTER ? .30 : .20;
+  g.fillStyle = hex2rgba(cfg.bg, .55);
+  if (CAN_FILTER) g.filter = 'blur(3px)';
+  fillGlyph(g);
+  g.restore();
+
+  g.save();
+  g.globalAlpha = .22;
+  g.strokeStyle = hex2rgba(cfg.ink, .8);
+  g.lineWidth = 2;
+  strokeGlyph(g);
+  g.restore();
+
+  paper(g, cfg, .5);
+  sign(g, cfg, false);
+}
+
+// ══ 六 · 狂 · 书象（浓墨 + 洋红色带 + 小字散落）══════════════
+// 取一幅当代书象作品的构成：左侧浓墨大字顶到底，右半淡墨小字随手点染，
+// 一条洋红色带横贯下方，大字压过色带。「离开书法，但不离开文字。」
+function drawKuang(g, cfg, mask) {
+  const bandTop = H * 0.775, bandH = H * 0.145;
+  const chars = Array.from(text());
+
+  g.fillStyle = cfg.bg; g.fillRect(0, 0, W, H);
+  paper(g, cfg, 1.2);
+
+  // 1) 淡墨小字：散在右半，大小不一、带轻微旋转
+  for (let i = 0; i < 8; i++) {
+    const ch = chars[(rng() * chars.length) | 0];
+    g.save();
+    g.globalAlpha = rr(.14, .40);
+    g.fillStyle = cfg.ink;
+    g.font = `${rr(62, 122)}px ${fontCss}`;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.translate(rr(W * 0.50, W * 0.88), rr(H * 0.07, H * 0.70));
+    g.rotate(rr(-.24, .24));
+    g.fillText(ch, 0, 0);
+    g.restore();
+  }
+
+  // 2) 洋红色带：现代色彩介入传统水墨
+  g.save();
+  g.fillStyle = cfg.accent;
+  g.fillRect(W * 0.055, bandTop, W * 0.89, bandH);
+  // 色带上压一个墨字
+  g.globalAlpha = .88;
+  g.fillStyle = '#14120f';
+  g.font = `${bandH * 0.9}px ${fontCss}`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(chars[chars.length - 1], W * 0.70, bandTop + bandH * 0.52);
+  g.restore();
+
+  // 3) 浓墨主字：竖排、错落、反复叠印出浓淡
+  const n = chars.length;
+  const size = Math.min(520, 990 / (n * 1.02));
+  const gap = size * 1.02;
+  let cy = H * 0.455 - (n - 1) * gap / 2;
+  for (const ch of chars) {
+    const sz = size * rr(0.93, 1.05);
+    g.save();
+    g.font = `${sz}px ${fontCss}`;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const gx = W * 0.355 + rr(-22, 22);         // 错落：整列位置微偏
+    const gy = cy + rr(-14, 14);
+    g.fillStyle = cfg.ink;
+    // 反复叠印（每次在近处随机落点，不累加位移），堆出墨的浓淡与边缘毛糙
+    for (let k = 0; k < 10; k++) {
+      g.globalAlpha = k === 9 ? .92 : rr(.12, .26);
+      g.fillText(ch, gx + rr(-7, 7), gy + rr(-7, 7));
+    }
+    g.restore();
+    cy += gap;
+  }
+
+  // 4) 飞白：把主字擦出枯笔
+  g.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 190; i++) {
+    g.strokeStyle = `rgba(0,0,0,${rr(.2, .65)})`;
+    g.lineWidth = rr(1.5, 6);
+    const x = rr(W * 0.10, W * 0.62), y = rr(H * 0.05, H * 0.86);
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + rr(-46, 46), y + rr(-16, 16)); g.stroke();
+  }
+  g.globalCompositeOperation = 'source-over';
+
+  sign(g, cfg, false);
+}
+
+// ══ 渲染 ══════════════════════════════════════════════════
+function render() {
+  seed = (Date.now() ^ (Math.random() * 0xffffffff)) >>> 0;
+  const cfg = inkOverride ? Object.assign({}, current, { ink: inkOverride }) : current;
+  const mask = makeMask();
+  ctx.clearRect(0, 0, W, H);
+  cfg.draw(ctx, cfg, mask);
+  // 缺字提示：甲骨文只覆盖 1425 个汉字
+  const tipEl = document.getElementById('tip');
+  const miss = usingJG ? Array.from(text()).filter((c) => !JG_SET.has(c)) : [];
+  if (miss.length) {
+    tipEl.innerHTML = '⚠️ 「' + miss.join('、') + '」没有甲骨文字形（已释读的只有 1400 多字），' +
+      '这些字会退回系统字体。换字，或切回小篆。';
+  } else if (usingJG) {
+    tipEl.textContent = '甲骨文 · 这几个字都有对应字形';
+  } else {
+    tipEl.textContent = `${current.zi} · ${current.note}`;
+  }
+
+  try { document.getElementById('save').href = cv.toDataURL('image/png'); } catch (e) {}
+}
+
+// ── UI ──
+const moodsEl = document.getElementById('moods');
+MOODS.forEach((m, i) => {
+  const d = document.createElement('div');
+  d.className = 'mood' + (i === 0 ? ' on' : '');
+  d.innerHTML = `<span class="zi">${m.zi}</span><span class="ref">${m.ref}</span>`;
+  d.onclick = () => {
+    current = m;
+    [...moodsEl.children].forEach((c) => c.classList.remove('on'));
+    d.classList.add('on');
+    document.getElementById('tip').textContent = `${m.zi} · ${m.note}`;
+    render();
+  };
+  moodsEl.appendChild(d);
+});
+// 字形下拉（小篆 / 甲骨文，都已内嵌）
+const fsel = document.getElementById('fontsel');
+function buildFontList() {
+  fsel.innerHTML = '';
+  FONTS.forEach((f) => {
+    const o = document.createElement('option');
+    o.value = f.id; o.textContent = f.name; fsel.appendChild(o);
+  });
+  fsel.value = FONTS[0].id;
+  fontCss = FONTS[0].css;
+  usingJG = false;
+}
+// 排版选择
+const dirEl = document.getElementById('dirs');
+DIRS.forEach((d, i) => {
+  const b = document.createElement('button');
+  b.textContent = d.name;
+  b.className = i === 0 ? 'on' : '';
+  b.onclick = () => {
+    dirMode = d.id;
+    [...dirEl.children].forEach((x) => x.classList.remove('on'));
+    b.classList.add('on');
+    render();
+  };
+  dirEl.appendChild(b);
+});
+
+// 墨色色板
+const swEl = document.getElementById('swatches');
+COLORS.forEach((c, i) => {
+  const d = document.createElement('div');
+  d.className = 'sw' + (i === 0 ? ' on' : '');
+  d.style.background = c.v || '#1a1a1a';
+  d.title = c.name;
+  d.onclick = () => {
+    inkOverride = c.v;
+    [...swEl.children].forEach((x) => x.classList.remove('on'));
+    d.classList.add('on');
+    render();
+  };
+  swEl.appendChild(d);
+});
+
+fsel.onchange = () => {
+  const f = FONTS.find((x) => x.id === fsel.value);
+  if (!f) return;
+  fontCss = f.css;
+  usingJG = f.id === 'jg';
+  render();
+  // @font-face 懒加载：等它真加载完再补画
+  document.fonts.load(`660px ${f.css}`).then(render).catch(() => {});
+};
+buildFontList();
+
+document.getElementById('tip').textContent = `${MOODS[0].zi} · ${MOODS[0].note}`;
+document.getElementById('go').onclick = render;
+document.getElementById('re').onclick = render;
+document.getElementById('text').addEventListener('input', render);
+document.getElementById('text').addEventListener('keydown', (e) => { if (e.key === 'Enter') render(); });
+
+// 字体就绪后补画一次（否则第一张会退回楷体）
+document.fonts.load(`640px ${fontCss}`).then(render).catch(render);
+document.fonts.load(`640px "JiaGuWenLocal"`).then(render).catch(() => {});
+document.fonts.ready.then(render);
+setTimeout(render, 80);
+
+// 若字体没装上，给个提示（分享给别人时最常见的问题）
+setTimeout(() => {
+  const ok = document.fonts.check(`100px ${fontCss}`);
+  if (!ok) {
+    document.getElementById('tip').innerHTML =
+      '⚠️ 没检测到「小焕的小篆输入法」字体，篆形会显示成普通汉字。' +
+      '把字体装到系统，或把 ShuowenSeal.ttf 放在本文件同目录即可。';
+  }
+}, 1200);
+</script>
+
+<script>
+/* ===== 导出模块（JPG + GIF 动图）由「一个字的一生」同款实现注入 ===== */
+(function () {
+  const cv = document.querySelector('canvas');
+  if (!cv) return;
+  const saveEl = document.getElementById('save');
+  const BASE = (function () {
+    const d = saveEl && saveEl.getAttribute('download') || 'export.png';
+    return d.replace(/\.png$/i, '');
+  })();
+
+  function flatten(bg) {
+    const c = document.createElement('canvas');
+    c.width = cv.width; c.height = cv.height;
+    const x = c.getContext('2d');
+    x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(cv, 0, 0);
+    return c;
+  }
+  function bgColor() {
+    try {
+      const x = cv.getContext('2d');
+      const d = x.getImageData(2, 2, 1, 1).data;
+      if (d[3] < 250) return '#ffffff';
+      return 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')';
+    } catch (e) { return '#ffffff'; }
+  }
+
+  /* ---------- 中位切分量化（GIF 需要 ≤256 色） ---------- */
+  function medianCut(list, maxColors) {
+    let boxes = [list];
+    while (boxes.length < maxColors) {
+      let bi = -1, best = -1;
+      for (let i = 0; i < boxes.length; i++) {
+        const b = boxes[i];
+        if (b.length < 2) continue;
+        let mn = [255, 255, 255], mx = [0, 0, 0];
+        for (const p of b) for (let k = 0; k < 3; k++) {
+          if (p[k] < mn[k]) mn[k] = p[k];
+          if (p[k] > mx[k]) mx[k] = p[k];
+        }
+        const rng = Math.max(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]);
+        if (rng > best) { best = rng; bi = i; }
+      }
+      if (bi < 0 || best <= 8) break;
+      const b = boxes[bi];
+      let mn = [255, 255, 255], mx = [0, 0, 0];
+      for (const p of b) for (let k = 0; k < 3; k++) {
+        if (p[k] < mn[k]) mn[k] = p[k];
+        if (p[k] > mx[k]) mx[k] = p[k];
+      }
+      let ch = 0;
+      if (mx[1] - mn[1] > mx[0] - mn[0]) ch = 1;
+      if (mx[2] - mn[2] > mx[ch] - mn[ch]) ch = 2;
+      b.sort((p, q) => p[ch] - q[ch]);
+      const mid = b.length >> 1;
+      boxes.splice(bi, 1, b.slice(0, mid), b.slice(mid));
+    }
+    return boxes.map(b => {
+      let r = 0, g = 0, bl = 0;
+      for (const p of b) { r += p[0]; g += p[1]; bl += p[2]; }
+      const n = b.length || 1;
+      return [Math.round(r / n), Math.round(g / n), Math.round(bl / n)];
+    });
+  }
+  function buildMapper(pal) {
+    return function (r, g, b) {
+      let best = 0, bd = 1e9;
+      for (let i = 0; i < pal.length; i++) {
+        const p = pal[i];
+        const d = (r - p[0]) * (r - p[0]) + (g - p[1]) * (g - p[1]) + (b - p[2]) * (b - p[2]);
+        if (d < bd) { bd = d; best = i; }
+      }
+      return best;
+    };
+  }
+
+  /* ---------- GIF89a 编码 ---------- */
+  function gifLZW(out, pix, minCode) {
+    const clear = 1 << minCode, eoi = clear + 1;
+    let size = minCode + 1, next = eoi + 1, dict = new Map();
+    const bytes = []; let bitBuf = 0, bitCnt = 0;
+    const emit = c => {
+      bitBuf |= c << bitCnt; bitCnt += size;
+      while (bitCnt >= 8) { bytes.push(bitBuf & 255); bitBuf >>= 8; bitCnt -= 8; }
+    };
+    out.push(minCode); emit(clear);
+    let cur = pix[0];
+    for (let i = 1; i < pix.length; i++) {
+      const k = pix[i], key = cur * 4096 + k;
+      if (dict.has(key)) { cur = dict.get(key); continue; }
+      emit(cur);
+      if (next < 4096) { dict.set(key, next++); if (next > (1 << size) && size < 12) size++; }
+      else { emit(clear); dict = new Map(); next = eoi + 1; size = minCode + 1; }
+      cur = k;
+    }
+    emit(cur); emit(eoi);
+    if (bitCnt > 0) bytes.push(bitBuf & 255);
+    for (let i = 0; i < bytes.length; i += 255) {
+      const ch = bytes.slice(i, i + 255); out.push(ch.length, ...ch);
+    }
+    out.push(0);
+  }
+  function encodeGIF(frames, W, H, delayMs, pal) {
+    let bits = 1; while ((1 << bits) < pal.length) bits++;
+    if (bits > 8) bits = 8;
+    const size = 1 << bits, o = [];
+    for (const ch of 'GIF89a') o.push(ch.charCodeAt(0));
+    o.push(W & 255, W >> 8, H & 255, H >> 8, 0xF0 | (bits - 1), 0, 0);
+    for (let i = 0; i < size; i++) {
+      const p = pal[i] || [0, 0, 0]; o.push(p[0], p[1], p[2]);
+    }
+    o.push(0x21, 0xFF, 0x0B);
+    for (const ch of 'NETSCAPE2.0') o.push(ch.charCodeAt(0));
+    o.push(3, 1, 0, 0, 0);
+    for (const f of frames) {
+      o.push(0x21, 0xF9, 4, 0, (delayMs / 10) & 255, (delayMs / 10) >> 8, 0, 0);
+      o.push(0x2C, 0, 0, 0, 0, W & 255, W >> 8, H & 255, H >> 8, 0);
+      gifLZW(o, f, bits);
+    }
+    o.push(0x3B);
+    return new Uint8Array(o);
+  }
+
+  /* ---------- 逐帧渲染：墨滴晕开 ---------- */
+  function frames(W, H, N) {
+    const src = flatten(bgColor());
+    const out = document.createElement('canvas');
+    out.width = W; out.height = H;
+    const c = out.getContext('2d', { willReadFrequently: true });
+    const cx = W / 2, cy = H / 2;
+    const R = Math.hypot(W, H) / 2 * 1.06;
+    const frameList = [];
+    for (let i = 0; i < N; i++) {
+      const t = i / (N - 1);
+      const e = 1 - Math.pow(1 - t, 3);              // easeOutCubic
+      const r = R * e;
+      c.save();
+      c.fillStyle = bgColor();
+      c.fillRect(0, 0, W, H);
+      c.beginPath();
+      c.arc(cx, cy, r, 0, Math.PI * 2);
+      c.clip();
+      c.drawImage(src, 0, 0, W, H);
+      c.restore();
+      frameList.push(c.getImageData(0, 0, W, H).data);
+    }
+    return frameList;
+  }
+
+  /* ---------- 按钮 ---------- */
+  function mkBtn(label, fn) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.className = saveEl ? saveEl.className : '';
+    b.style.cssText = 'font-family:inherit;font-size:14px;padding:10px 20px;border-radius:6px;' +
+      'border:1px solid #d8d0c0;background:#fff;color:#3a362e;cursor:pointer;margin:0 6px';
+    b.onclick = fn;
+    return b;
+  }
+  function note(msg) {
+    let el = document.getElementById('expnote');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'expnote';
+      el.style.cssText = 'margin-top:10px;font-size:13px;color:#b3271e;min-height:20px';
+      saveEl.parentNode.parentNode.insertBefore(el, saveEl.parentNode.nextSibling);
+    }
+    el.textContent = msg;
+  }
+  function exportJPG() {
+    try {
+      const a = document.createElement('a');
+      a.href = flatten(bgColor()).toDataURL('image/jpeg', 0.93);
+      a.download = BASE + '.jpg'; a.click();
+      note('已保存 ' + BASE + '.jpg ✓');
+      setTimeout(() => note(''), 3000);
+    } catch (e) { note('导出失败：' + e.message); }
+  }
+  function exportGIF() {
+    note('正在生成动图…');
+    setTimeout(function () {
+      try {
+        const W = Math.min(540, cv.width), H = Math.round(cv.height * W / cv.width);
+        const raw = frames(W, H, 12);
+        // 采样建调色板
+        const samples = [];
+        for (let f = 0; f < raw.length; f += 3) {
+          const d = raw[f];
+          for (let i = 0; i < d.length; i += 4 * 97) samples.push([d[i], d[i + 1], d[i + 2]]);
+        }
+        const pal = medianCut(samples, 96);
+        const map = buildMapper(pal);
+        const fr = raw.map(d => {
+          const idx = new Uint8Array(W * H);
+          for (let i = 0, j = 0; i < idx.length; i++, j += 4) idx[i] = map(d[j], d[j + 1], d[j + 2]);
+          return idx;
+        });
+        for (let k = 0; k < 4; k++) fr.push(fr[fr.length - 1]);
+        const gif = encodeGIF(fr, W, H, 75, pal);
+        const url = URL.createObjectURL(new Blob([gif], { type: 'image/gif' }));
+        const a = document.createElement('a');
+        a.href = url; a.download = BASE + '.gif'; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        note('已保存 ' + BASE + '.gif ✓（' + Math.round(gif.length / 1024) + ' KB）');
+        setTimeout(() => note(''), 4000);
+        window.__gifLen = gif.length; window.__gifBytes = gif;
+      } catch (e) { note('动图导出失败：' + e.message); }
+    }, 30);
+  }
+  const bj = mkBtn('存 JPG', exportJPG);
+  const bg = mkBtn('存动图', exportGIF);
+  saveEl.parentNode.insertBefore(bj, saveEl.nextSibling);
+  saveEl.parentNode.insertBefore(bg, bj.nextSibling);
+  window.__exportJPG = exportJPG;
+  window.__exportGIF = exportGIF;
+  /* 自检钩子：URL 带 #selftest 时自动跑一次导出并把结果写进 DOM（便于自动化验证） */
+  if (location.hash.indexOf('selftest') >= 0) {
+    setTimeout(function () {
+      try {
+        exportGIF();
+        setTimeout(function () {
+          var _b = window.__gifBytes, _s = '';
+          for (var _i = 0; _i < _b.length; _i += 8192)
+            _s += String.fromCharCode.apply(null, _b.subarray(_i, _i + 8192));
+          document.body.insertAdjacentHTML('beforeend',
+            '<p id="gilen">GIF ' + (window.__gifLen || 0) + '</p><p id="gifb64">' + btoa(_s) + '</p>');
+        }, 4000);
+      } catch (e) {
+        document.body.insertAdjacentHTML('beforeend', '<p id="gilen">ERR ' + e.message + '</p>');
+      }
+    }, 900);
+  }
+})();
+</script>
+
+</body>
+</html>
