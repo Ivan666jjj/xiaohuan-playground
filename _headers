@@ -1,0 +1,15 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/downloads/*
+  Cache-Control: public, max-age=604800
+
+/works/fonts/*
+  Cache-Control: public, max-age=2592000
+
+/works/character-life/*.woff2
+  Cache-Control: public, max-age=2592000
+
+/assets/*
+  Cache-Control: public, max-age=3600
